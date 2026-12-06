@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HMI Studio 新手教学</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0A0B0F;
+    --panel: #12141C;
+    --line: #232634;
+    --ink: #F2F3F7;
+    --muted: #9AA0B4;
+    --pink: #FC0C97;
+    --pink-soft: rgba(252, 12, 151, 0.12);
+    --ok: #2BD9A0;
+    --warn: #FFB547;
+    --cjk: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  }
+  body.light {
+    --bg: #F7F7FA;
+    --panel: #FFFFFF;
+    --line: #E3E4EC;
+    --ink: #14151C;
+    --muted: #5D6275;
+    --pink-soft: rgba(252, 12, 151, 0.08);
+    --ok: #0E9F6E;
+    --warn: #B76E00;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 500 17px/1.7 "Plus Jakarta Sans", var(--cjk);
+  }
+  a { color: var(--pink); }
+  :focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* top bar */
+  .bar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .bar .wrap { display: flex; align-items: center; gap: 18px; height: 60px; }
+  .logo { font: 800 18px "Syne", var(--cjk); letter-spacing: .02em; color: var(--ink); text-decoration: none; }
+  .bar nav { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+  .bar nav a, .theme { font: 600 14px "Plus Jakarta Sans", var(--cjk); color: var(--muted); text-decoration: none; padding: 7px 12px; border-radius: 10px; }
+  .bar nav a:hover { color: var(--ink); background: var(--panel); }
+  .bar nav a, .theme { white-space: nowrap; }
+  .theme { background: var(--panel); border: 1px solid var(--line); cursor: pointer; color: var(--ink); }
+  .open-app { background: var(--pink) !important; color: #fff !important; }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; padding: 72px 0 56px; }
+  .hero h1 { font: 800 clamp(36px, 5vw, 60px)/1.15 "Plus Jakarta Sans", var(--cjk); margin: 0 0 20px; letter-spacing: -.01em; }
+  .hero p { color: var(--muted); font-size: 19px; max-width: 30em; margin: 0 0 28px; }
+  .hero .go { display: inline-block; background: var(--pink); color: #fff; text-decoration: none; font-weight: 700; padding: 14px 26px; border-radius: 14px; }
+  .hero figure { margin: 0; }
+  .hero video { width: 100%; border-radius: 18px; border: 1px solid var(--line); display: block; background: #000; }
+  .hero figcaption { font-size: 14px; color: var(--muted); margin-top: 10px; }
+
+  h2 { font: 800 clamp(28px, 3.4vw, 40px)/1.25 "Plus Jakarta Sans", var(--cjk); margin: 0 0 10px; }
+  .lead { color: var(--muted); margin: 0 0 36px; max-width: 42em; }
+  section { padding: 64px 0; border-top: 1px solid var(--line); }
+
+  /* steps: a real sequence, so numbers carry meaning */
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  .steps li { display: grid; grid-template-columns: 80px 0.8fr 1.7fr; gap: 28px; align-items: center; padding: 26px 0; border-bottom: 1px dashed var(--line); }
+  .steps li:last-child { border-bottom: 0; }
+  .num { font: 800 64px/1 "Plus Jakarta Sans", sans-serif; color: var(--pink); }
+  .steps h3 { margin: 0 0 6px; font: 700 22px/1.35 "Plus Jakarta Sans", var(--cjk); }
+  .steps p { margin: 0; color: var(--muted); }
+  .steps img { width: 100%; border-radius: 14px; border: 1px solid var(--line); display: block; }
+
+  /* template catalogue */
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+  .tabs button { font: 600 15px "Plus Jakarta Sans", var(--cjk); color: var(--muted); background: var(--panel); border: 1px solid var(--line); padding: 9px 16px; border-radius: 999px; cursor: pointer; }
+  .tabs button[aria-pressed="true"] { color: #fff; background: var(--pink); border-color: var(--pink); }
+  .tpl { display: grid; grid-template-columns: 220px 40px 1fr 300px; gap: 20px; align-items: center; padding: 28px 0; border-bottom: 1px solid var(--line); }
+  .tpl[hidden] { display: none; }
+  .tpl .in { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tpl .in img { width: 100%; max-height: 150px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+  .tpl .in.two img { width: calc(50% - 4px); }
+  .tpl .text-in { font: 500 13px/1.5 "JetBrains Mono", var(--cjk); color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .arrow { font: 800 28px "Plus Jakarta Sans", sans-serif; color: var(--pink); text-align: center; }
+  .tpl .out video, .tpl .out img { width: 100%; max-height: 330px; object-fit: contain; background: #000; border-radius: 12px; border: 1px solid var(--line); display: block; }
+  .tpl h3 { margin: 0 0 4px; font: 700 20px/1.35 "Plus Jakarta Sans", var(--cjk); }
+  .facts { margin: 10px 0 0; padding: 0; list-style: none; font-size: 15px; }
+  .facts li { padding: 3px 0; }
+  .facts b { font-weight: 700; }
+  .good { color: var(--ok); }
+  .bad { color: var(--warn); }
+  .lbl { display: block; font: 600 13px "Plus Jakarta Sans", var(--cjk); color: var(--muted); margin-bottom: 6px; }
+
+  /* prompt rules */
+  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
+  .rules ol { margin: 0; padding-left: 1.2em; }
+  .rules li { margin-bottom: 14px; }
+  pre { margin: 0; white-space: pre-wrap; font: 500 13.5px/1.6 "JetBrains Mono", var(--cjk); background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--pink); border-radius: 12px; padding: 18px; color: var(--ink); }
+  .copy { margin-top: 10px; font: 600 14px "Plus Jakarta Sans", var(--cjk); background: var(--pink-soft); color: var(--pink); border: 1px solid var(--pink); border-radius: 10px; padding: 8px 14px; cursor: pointer; }
+
+  /* errors */
+  .errs { width: 100%; border-collapse: collapse; font-size: 16px; }
+  .errs th, .errs td { text-align: left; padding: 14px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .errs th { color: var(--muted); font-weight: 600; font-size: 14px; }
+  .errs td:first-child { font-family: "JetBrains Mono", var(--cjk); font-size: 14px; color: var(--warn); width: 46%; }
+
+  footer { padding: 40px 0 70px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; padding-top: 40px; }
+    .steps li { grid-template-columns: 56px 1fr; }
+    .steps li > a { grid-column: 1 / -1; }
+    .num { font-size: 44px; }
+    .tpl { grid-template-columns: 1fr; }
+    .arrow { transform: rotate(90deg); }
+    .rules { grid-template-columns: 1fr; }
+    .bar nav a:not(.open-app) { display: none; }
+    .logo .sub { display: none; }
+    .bar .wrap { gap: 10px; }
+  }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="#top">HMI STUDIO<span class="sub"> · 新手教学</span></a>
+    <nav aria-label="页面目录">
+      <a href="#steps">7 步上手</a>
+      <a href="#templates">每个模版做什么</a>
+      <a href="#prompt">MiniMax 怎么写</a>
+      <a href="#errors">出错怎么办</a>
+      <a class="open-app" href="index.html">打开工作台</a>
+    </nav>
+    <button class="theme" id="theme" type="button" aria-label="切换明暗模式">☀︎ 亮色</button>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+  <div class="hero">
+    <div>
+      <h1>第一次用？<br>跟着 7 步，拍出你的第一支短片。</h1>
+      <p>不用懂电脑。你只要准备 1 张图片，再用一句话讲「画面里什么在动」。右边这支就是照着下面 7 步，真的拍出来的。</p>
+      <a class="go" href="#steps">从第 1 步开始</a>
+    </div>
+    <figure>
+      <video src="guide/samples/out_wan21_i2v.mp4" autoplay muted loop playsinline poster="guide/samples/in_corridor.jpg"></video>
+      <figcaption>Wan 2.2 图生视频：1 张走廊照片 + 1 句英文，2 分 49 秒，大约 RM 0.46</figcaption>
+    </figure>
+  </div>
+
+  <section id="steps" aria-labelledby="steps-h">
+    <h2 id="steps-h">7 步上手</h2>
+    <p class="lead">下面每一步的动图都是真的工作台画面。粉红色框框 = 你要点的地方。</p>
+    <ol class="steps">
+      <li><span class="num">1</span><div><h3>先选大类</h3><p>要做视频就点「视频生成」，要做图片就点「图片生成与修复」。</p></div><a href="guide/steps/step1.gif" target="_blank" rel="noopener" title="点一下看大图"><img src="guide/steps/step1.gif" alt="点选视频生成大类" loading="lazy"></a></li>
+      <li><span class="num">2</span><div><h3>点你要的模版</h3><p>选中的模版会有粉红色框。不知道选哪个？看下面「每个模版做什么」。</p></div><a href="guide/steps/step2.gif" target="_blank" rel="noopener" title="点一下看大图"><img src="guide/steps/step2.gif" alt="点选 Wan 2.2 图生视频模版" loading="lazy"></a></li>
+      <li><span class="num">3</span><div><h3>上传你的图片</h3><p>点「+ 上传」，选电脑里的一张图。这张图就是视频的第一个画面。</p></div><a href="guide/steps/step3.gif" target="_blank" rel="noopener" title="点一下看大图"><img src="guide/steps/step3.gif" alt="上传首帧图片" loading="lazy"></a></li>
+      <li><span class="num">4</span><div><h3>用一句话讲「什么在动」</h3><p>用英文写效果最好：谁 + 在做什么 + 镜头怎么动。例子：<em>students walk along the corridor, the camera slowly pushes forward</em>。</p></div><a href="guide/steps/step4.gif" target="_blank" rel="noopener" title="点一下看大图"><img src="guide/steps/step4.gif" alt="在画面描述里写一句话" loading="lazy"></a></li>
+      <li><span class="num">5</span><div><h3>设定先不要动</h3><p>第一次用，保持默认就好。要拍手机竖屏片，才把比例换成 9:16。</p></div><a href="guide/steps/step5.gif" target="_blank" rel="noopener" title="点一下看大图"><img src="guide/steps/step5.gif" alt="设定区保持默认" loading="lazy"></a></li>
+      <li><span class="num">6</span><div><h3>按「开始生成」，然后等</h3><p>上面会出现进度条和计时。视频通常要 2 到 12 分钟（看模版），等的时候可以去做别的事，不要关掉网页。</p></div><a href="guide/steps/step6.gif" target="_blank" rel="noopener" title="点一下看大图"><img src="guide/steps/step6.gif" alt="按开始生成并看进度" loading="lazy"></a></li>
+      <li><span class="num">7</span><div><h3>看成品，满意就下载</h3><p>先按播放看一遍。满意就按「下载」存进电脑；不满意就改一下第 4 步的句子再拍一次。</p></div><a href="guide/steps/step7.gif" target="_blank" rel="noopener" title="点一下看大图"><img src="guide/steps/step7.gif" alt="播放成品并下载" loading="lazy"></a></li>
+    </ol>
+  </section>
+
+  <section id="templates" aria-labelledby="tpl-h">
+    <h2 id="tpl-h">每个模版会做出什么</h2>
+    <p class="lead">下面每一个成品，都是 2026 年 12 月 6 日用这个工作台、默认设定真的拍出来的，没有挑过、没有修过。时间和价钱是那一次的真实记录（价钱是网站自己的估算）。</p>
+    <div class="tabs" role="group" aria-label="按类别筛选">
+      <button type="button" data-f="all" aria-pressed="true">全部 13 个</button>
+      <button type="button" data-f="video" aria-pressed="false">视频 8 个</button>
+      <button type="button" data-f="image" aria-pressed="false">图片 2 个</button>
+      <button type="button" data-f="product" aria-pressed="false">电商 1 个</button>
+      <button type="button" data-f="poster" aria-pressed="false">海报 2 个</button>
+    </div>
+
+    <article class="tpl" data-c="video">
+      <div><span class="lbl">你给它</span><div class="in"><img src="guide/samples/in_corridor.jpg" alt="走廊照片" loading="lazy"></div></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="out"><span class="lbl">它还你</span><video src="guide/samples/out_wan21_i2v.mp4" muted loop playsinline controls preload="none" poster="guide/samples/in_corridor.jpg"></video></div>
+      <div><h3>Wan 2.2 图生视频</h3>        <ul class="facts"><li><b>要准备：</b>1 张图（一定要）+ 一句动作描述</li><li><b>成品：</b>5 秒，1280×720，没有声音</li><li><b>真实用时：</b>2 分 49 秒，大约 RM 0.46</li><li class="good">✔ 画面稳，人和背景不会乱变</li><li class="bad">✘ 没有声音；动作要简单</li></ul></div>
+    </article>
+
+    <article class="tpl" data-c="video">
+      <div><span class="lbl">你给它</span><div class="in two"><img src="guide/samples/in_corridor.jpg" alt="第一帧" loading="lazy"><img src="guide/samples/in_minimax_h3_2.jpg" alt="角色图" loading="lazy"></div></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="out"><span class="lbl">它还你</span><video src="guide/samples/out_minimax_h3.mp4" muted loop playsinline controls preload="none" poster="guide/samples/in_corridor.jpg"></video></div>
+      <div><h3>MiniMax H3 导演版</h3>
+        <ul class="facts"><li><b>要准备：</b>第一帧图 + 角色图（可选）+ 官方格式提示词</li><li><b>成品：</b>5 秒，1376×768，有声音</li><li><b>真实用时：</b>6 分 37 秒，大约 RM 1.08</li><li class="good">✔ 画面干净，有现场声音，可以讲对白</li><li class="bad">✘ 很细的动作会失手：这支本来要纸飞机擦过耳朵，结果撞到头上。最高只有 768P。</li></ul></div>
+    </article>
+
+    <article class="tpl" data-c="video">
+      <div><span class="lbl">你给它</span><div class="in"><img src="guide/samples/in_portrait.jpg" alt="正面人像" loading="lazy"></div></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="out"><span class="lbl">它还你（有声音，记得开声音）</span><video src="guide/samples/out_live_portrait.mp4" loop playsinline controls preload="none" poster="guide/samples/in_portrait.jpg"></video></div>
+      <div><h3>数字人开口说话</h3>
+        <ul class="facts"><li><b>要准备：</b>1 张正面人像 + 1 到 2 句台词</li><li><b>成品：</b>5 秒竖屏 768×1376，有人声</li><li><b>真实用时：</b>5 分 49 秒，大约 RM 0.95</li><li class="good">✔ 脸一直保持同一个人，嘴巴会动</li><li class="bad">✘ 台词太长会讲不完；5 秒最多 1 到 2 句</li></ul></div>
+    </article>
+
+    <article class="tpl" data-c="video">
+      <div><span class="lbl">你给它</span><div class="in two"><img src="guide/samples/in_bud.jpg" alt="开头：花苞" loading="lazy"><img src="guide/samples/in_bloom.jpg" alt="结尾：开花" loading="lazy"></div></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="out"><span class="lbl">它还你</span><video src="guide/samples/out_wan_flf2v.mp4" muted loop playsinline controls preload="none" poster="guide/samples/in_bud.jpg"></video></div>
+      <div><h3>Wan 2.2 首尾帧</h3>
+        <ul class="facts"><li><b>要准备：</b>2 张图：开头一张、结尾一张</li><li><b>成品：</b>5 秒，1280×720，没有声音</li><li><b>真实用时：</b>2 分 36 秒，大约 RM 0.43</li><li class="good">✔ 两张图之间的变化很顺</li><li class="bad">✘ 两张图的构图要差不多，差太远会变形</li></ul></div>
+    </article>
+
+    <article class="tpl" data-c="video">
+      <div><span class="lbl">你给它</span><div class="in"><img src="guide/samples/in_anime.jpg" alt="动漫原画" loading="lazy"></div></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="out"><span class="lbl">它还你</span><video src="guide/samples/out_anisora_2d.mp4" muted loop playsinline controls preload="none" poster="guide/samples/in_anime.jpg"></video></div>
+      <div><h3>AniSora 2D 动漫</h3>
+        <ul class="facts"><li><b>要准备：</b>1 张动漫风的图（可再加 1 张当结尾）</li><li><b>成品：</b>5 秒，1280×720，没有声音</li><li><b>真实用时：</b>2 分 52 秒，大约 RM 0.47</li><li class="good">✔ 动作有力，保持动漫画风</li><li class="bad">✘ 只适合动漫图，真人照片不要用这个</li></ul></div>
+    </article>
+
+    <article class="tpl" data-c="video">
+      <div><span class="lbl">你给它</span><div class="in"><div class="text-in">A cinematic tracking shot following a sports car racing down a rain-slicked neon highway at night…</div></div></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="out"><span class="lbl">它还你（有声音）</span><video src="guide/samples/out_ltx2_av.mp4" loop playsinline controls preload="none"></video></div>
+      <div><h3>LTX-2 有声电影</h3>
+        <ul class="facts"><li><b>要准备：</b>只打字就可以（也可以加 1 张首帧图）</li><li><b>成品：</b>5 秒，1280×704，有环境声</li><li><b>真实用时：</b>1 分 14 秒，大约 RM 0.20</li><li class="good">✔ 最快、最便宜的有声视频</li><li class="bad">✘ 细节比 MiniMax 和混元粗一点</li></ul></div>
+    </article>
+
+    <article class="tpl" data-c="video">
+      <div><span class="lbl">你给它</span><div class="in"><img src="guide/samples/in_portrait.jpg" alt="人像" loading="lazy"></div></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="out"><span class="lbl">它还你</span><video src="guide/samples/out_hunyuan_15.mp4" muted loop playsinline controls preload="none" poster="guide/samples/in_portrait.jpg"></video></div>
+      <div><h3>腾讯混元 1.5 写实</h3>
+        <ul class="facts"><li><b>要准备：</b>1 张图（不放图也可以，但只有 480P）</li><li><b>成品：</b>5 秒，1280×720，没有声音</li><li><b>真实用时：</b>11 分 52 秒，大约 RM 1.94</li><li class="good">✔ 皮肤和脸最真实、最稳</li><li class="bad">✘ 最慢、最贵，先用别的模版试好了再用它</li></ul></div>
+    </article>
+
+    <article class="tpl" data-c="video">
+      <div><span class="lbl">你给它</span><div class="in"><img src="guide/samples/in_product.jpg" alt="香水商品图" loading="lazy"></div></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="out"><span class="lbl">它还你</span><video src="guide/samples/out_kling_motion.mp4" muted loop playsinline controls preload="none" poster="guide/samples/in_product.jpg"></video></div>
+      <div><h3>商品运镜视频</h3>
+        <ul class="facts"><li><b>要准备：</b>1 张商品图（一定要）</li><li><b>成品：</b>5 秒，1280×720，没有声音</li><li><b>真实用时：</b>2 分 57 秒，大约 RM 0.48</li><li class="good">✔ 商品本身保持得很好</li><li class="bad">✘ 背景会自己变；镜头不一定真的绕一整圈</li></ul></div>
+    </article>
+
+    <article class="tpl" data-c="image">
+      <div><span class="lbl">你给它</span><div class="in"><div class="text-in">futuristic crystal perfume bottle floating on pink silk clouds, soft studio rim lighting…</div></div></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="out"><span class="lbl">它还你</span><img src="guide/samples/out_flux_pro.jpg" alt="Flux 生成的香水图" loading="lazy"></div>
+      <div><h3>Flux.1 生图</h3>
+        <ul class="facts"><li><b>要准备：</b>只打字</li><li><b>成品：</b>1024×1024 图片</li><li><b>真实用时：</b>第一张约 40 秒（显卡开机），接着再生约 5 秒，大约 RM 0.10</li><li class="good">✔ 又快又清楚，适合做视频的第一帧</li><li class="bad">✘ 图里的文字常常拼错，字请自己加</li></ul></div>
+    </article>
+
+    <article class="tpl" data-c="image">
+      <div><span class="lbl">你给它</span><div class="in"><div class="text-in">sunlit modern minimalist cafe interior design, warm natural light…</div></div></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="out"><span class="lbl">它还你</span><img src="guide/samples/out_sd15_fast.jpg" alt="SD 1.5 生成的咖啡店" loading="lazy"></div>
+      <div><h3>SD 1.5 快速草图</h3>
+        <ul class="facts"><li><b>要准备：</b>只打字</li><li><b>成品：</b>768×768 图片</li><li><b>真实用时：</b>约 20 秒，大约 RM 0.09</li><li class="good">✔ 快，用来试构图</li><li class="bad">✘ 画质比 Flux 低，细看会有怪地方</li></ul></div>
+    </article>
+
+    <article class="tpl" data-c="product">
+      <div><span class="lbl">你给它</span><div class="in"><img src="guide/samples/in_product.jpg" alt="香水商品图" loading="lazy"></div></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="out"><span class="lbl">它还你</span><img src="guide/samples/out_hand_product.jpg" alt="手拿香水的种草图" loading="lazy"></div>
+      <div><h3>模特手拿商品图</h3>
+        <ul class="facts"><li><b>要准备：</b>1 张商品图</li><li><b>成品：</b>768×1024 竖图</li><li><b>真实用时：</b>约 40 秒，大约 RM 0.10</li><li class="good">✔ 会自动加一只手拿着商品</li><li class="bad">✘ 商品是「重画」的：颜色和字会变，不能当正式商品图</li></ul></div>
+    </article>
+
+    <article class="tpl" data-c="poster">
+      <div><span class="lbl">你给它</span><div class="in"><div class="text-in">minimalist fashion brand key visual, a model in a flowing magenta dress…</div></div></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="out"><span class="lbl">它还你</span><img src="guide/samples/out_kv_poster.jpg" alt="品牌海报主画面" loading="lazy"></div>
+      <div><h3>品牌海报主画面</h3>
+        <ul class="facts"><li><b>要准备：</b>打字（可加 1 张参考图当底）</li><li><b>成品：</b>768×1024 竖图</li><li><b>真实用时：</b>约 40 秒，大约 RM 0.10</li><li class="good">✔ 留好上面的空位给标题</li><li class="bad">✘ 不会帮你放字和 Logo，要用设计软件自己加</li></ul></div>
+    </article>
+
+    <article class="tpl" data-c="poster">
+      <div><span class="lbl">你给它</span><div class="in"><div class="text-in">Pop Mart style 3D designer toy figure, cute chibi proportions, silver space hoodie…</div></div></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="out"><span class="lbl">它还你</span><img src="guide/samples/out_blindbox_3d.jpg" alt="3D 盲盒公仔风格图" loading="lazy"></div>
+      <div><h3>3D 盲盒公仔</h3>
+        <ul class="facts"><li><b>要准备：</b>打字（可加 1 张人物照当底）</li><li><b>成品：</b>1024×1024 图片</li><li><b>真实用时：</b>约 30 秒，大约 RM 0.08</li><li class="good">✔ 公仔质感很像真的</li><li class="bad">✘ 是一张图片，不是可以打印的 3D 文件</li></ul></div>
+    </article>
+  </section>
+
+  <section id="prompt" aria-labelledby="prompt-h">
+    <h2 id="prompt-h">MiniMax H3 提示词：照官方的 3 条规则</h2>
+    <p class="lead">MiniMax 不是写得越长越好。照官方格式写，画面会稳很多。</p>
+    <div class="rules">
+      <ol>
+        <li><b>一段只拍一个地方、一个简单动作，5 到 10 秒。</b><br>要拍「丢纸飞机 → 飞过走廊 → 同学闪开」，就拆成 3 段，一段一件事。</li>
+        <li><b>用 &lt;Picture 1&gt; 讲第一帧，用 &lt;Subject 1&gt; 讲人物。</b><br>不要写 @Image1、@角色1，也不要写一大串「不要这样、不要那样」。</li>
+        <li><b>选 10 秒或以下。</b><br>超过 10 秒的高清片，系统会自动换去快速模式（不然会拍超过 1 小时被切掉），画质会差一点。</li>
+      </ol>
+      <div>
+        <pre id="tpl-text">subject_definitions:
+&lt;Subject 1&gt; is the person shown in &lt;Picture 1&gt;.
+&lt;Picture 1&gt; is the first frame of [Shot 1].
+
+integrated_multimodal_description:
+[Shot 1] Live-action, warm studio light, a medium close-up of &lt;Subject 1&gt; looking at the camera. The camera pushes in slowly as the cheerful host with a clear, friendly voice (S1) says: &lt;d&gt;[Chinese] 大家好，欢迎来到我们的工作室！&lt;/d&gt;
+
+overall_soundscape: soft room tone.
+non_diegetic_music: none</pre>
+        <button class="copy" type="button" id="copy">复制这个格式</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="errors" aria-labelledby="err-h">
+    <h2 id="err-h">出错了怎么办</h2>
+    <p class="lead">出错的时候，网站会弹出一句话。照下面做就好。出错不会给你假成品，也不会一直烧钱。</p>
+    <table class="errs">
+      <thead><tr><th>你看到的话</th><th>意思和做法</th></tr></thead>
+      <tbody>
+        <tr><td>这个模板要先上传至少 1 张图片</td><td>这个模版一定要图片。回到第 3 步上传一张图，再按生成。</td></tr>
+        <tr><td>这个账号的云端还没装「…」视频模型</td><td>你现在用的户口（上面「户口」那个按钮）没有装这个模型。换回 eekeong 主号再试。</td></tr>
+        <tr><td>这次视频没有拍成功（只出了图片）</td><td>这次失败了，系统没有给你假视频。再按一次生成；连续失败就告诉管理员。</td></tr>
+        <tr><td>钥匙不对或没带钥匙</td><td>登录钥匙错了。向管理员拿新的工作室钥匙，重新贴上。</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">所有样本：2026 年 12 月 6 日，eekeong 户口，默认设定实拍。暂时收起来的模版（换脸、打光、放大、换衣、换背景、贴 Logo、线稿、VACE、小红书封面），等真的工具装好、测试过才会放回来。</div>
+</footer>
+
+<script>
+  // 明暗切换（默认暗色）
+  const themeBtn = document.getElementById('theme');
+  function applyTheme(t) {
+    document.body.classList.toggle('light', t === 'light');
+    themeBtn.textContent = t === 'light' ? '☾ 暗色' : '☀︎ 亮色';
+  }
+  applyTheme(localStorage.getItem('hmi_guide_theme') || 'dark');
+  themeBtn.addEventListener('click', () => {
+    const t = document.body.classList.contains('light') ? 'dark' : 'light';
+    localStorage.setItem('hmi_guide_theme', t);
+    applyTheme(t);
+  });
+
+  // 模版分类筛选
+  const tabBtns = document.querySelectorAll('.tabs button');
+  tabBtns.forEach(b => b.addEventListener('click', () => {
+    tabBtns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    const f = b.dataset.f;
+    document.querySelectorAll('.tpl').forEach(t => { t.hidden = !(f === 'all' || t.dataset.c === f); });
+  }));
+
+  // 复制提示词格式
+  document.getElementById('copy').addEventListener('click', async (e) => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById('tpl-text').textContent);
+      e.target.textContent = '已复制 ✔';
+    } catch (_) {
+      e.target.textContent = '请手动选取复制';
+    }
+    setTimeout(() => { e.target.textContent = '复制这个格式'; }, 2000);
+  });
+</script>
+</body>
+</html>

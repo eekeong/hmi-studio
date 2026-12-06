@@ -322,6 +322,7 @@
             <span>模版设置</span>
             <span id="active-node-badge" class="mono-num px-1.5 py-0.2 rounded bg-[#FDF2F8] text-[#FC0C97] text-[10px] font-bold">5</span>
           </button>
+          <a href="guide.html" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-lg cursor-pointer text-[#FC0C97] hover:bg-[#FDF2F8] whitespace-nowrap" title="第一次用？看 7 步教学和每个模版的真实样本">新手教学</a>
         </nav>
       </div>
 
@@ -1637,7 +1638,7 @@
           "3": {
             "class_type": "MinimaxHailuoVideoNode",
             "inputs": {
-              "prompt_text": "[Shot 1] Medium close-up of @角色1 looking at the camera in warm studio lighting, speaking naturally with lip-sync: <d>[Chinese] 大家好，欢迎来到我们的全新工作室！</d>\n[Shot 2] Smooth camera push-in transition to Shot 2, subtle ambient room sound.",
+              "prompt_text": "subject_definitions:\n<Subject 1> is the person shown in <Picture 1>.\n<Picture 1> is the first frame of [Shot 1].\n\nintegrated_multimodal_description:\n[Shot 1] Live-action, warm studio light, a medium close-up of <Subject 1> looking at the camera, preserving the face, clothing and room from <Picture 1>. The camera pushes in with small amplitude at slow speed as the cheerful host with a clear, friendly voice (S1) says: <d>[Chinese] 大家好，欢迎来到我们的全新工作室！</d>\n\noverall_soundscape: soft room tone, light footsteps in the distance.\nnon_diegetic_music: none",
               "duration": 5,
               "resolution": "768P",
               "motion_mode": "official_20step",
@@ -1757,11 +1758,11 @@
         id: 'wan_vace',
         category: 'video',
         title: '阿里 Wan VACE 视频编辑',
-        ioTag: '参考图+词 ➔ 换装/延展视频',
+        ioTag: '参考图+词 ➔ 480P 新场景视频',
         trailerType: 'first_last_frame',
         previewThumb: COMFY_OFFICIAL_CDN + 'templates/video_wan_vace_flf2v-1.webp',
         previewVideo: COMFY_OFFICIAL_CDN + 'output/video_wan_vace_14B_v2v.mp4',
-        effectDesc: '阿里开源 Wan VACE 全能视频编辑引擎：上传主体/场景参考图 + 动作描述 ➔ 自动保持主体特征并生成全新动态场景视频',
+        effectDesc: 'Wan VACE 1.3B 小模型：上传 1 张人物/主体参考图 + 动作描述 ➔ 生成保留主体样子的新场景短片。只有 480P，画质普通，适合打草稿。',
         palette: ['#F43F5E', '#1E1B4B'],
         workflow: {
           "1": { "class_type": "LoadImage", "inputs": { "image": "vace_ref.png" }, "_meta": { "title": "VC_BASIC 上传人物/主体参考图" } },
@@ -1793,7 +1794,7 @@
           "3": {
             "class_type": "MinimaxHailuoVideoNode",
             "inputs": {
-              "prompt_text": "Medium close-up portrait of @角色1 smiling and speaking naturally to camera in studio lighting: <d>[Chinese] 大家好！今天跟大家分享一个超好用的新功能！</d>",
+              "prompt_text": "subject_definitions:\n<Subject 1> is the person shown in <Picture 1>.\n<Picture 1> is the first frame of [Shot 1].\n\nintegrated_multimodal_description:\n[Shot 1] Live-action, soft even studio light, a medium close-up of <Subject 1> facing the camera, preserving the face, hair, clothing and background from <Picture 1>. The camera holds still. The friendly young speaker with a bright, warm voice (S1) smiles and says: <d>[Chinese] 大家好！今天跟大家分享一个超好用的新功能！</d> She nods slightly at the end.\n\noverall_soundscape: quiet indoor room tone.\nnon_diegetic_music: none",
               "resolution": "768P",
               "duration": 5,
               "motion_mode": "official_20step",
@@ -1808,11 +1809,11 @@
         id: 'wan21_i2v',
         category: 'video',
         title: 'Wan 2.2 满血图生视频 (14B)',
-        ioTag: '1张图 ➔ 14B 动态大片',
+        ioTag: '1张图 ➔ 14B 动态视频',
         trailerType: 'camera_push',
         previewThumb: COMFY_OFFICIAL_CDN + 'templates/image_to_video_wan-1.webp',
         previewVideo: COMFY_OFFICIAL_CDN + 'output/video_wan2_2_14B_i2v.mp4',
-        effectDesc: '阿里 Wan 2.2 14B 满血图生视频：输入 1 张静态照片 ➔ 4 步极速让画面中的角色、光影与风景自然动起来',
+        effectDesc: '阿里 Wan 2.2 14B 图生视频：上传 1 张照片 ➔ 4 步快速让画面里的人物、光影和风景动起来（3~5 秒）。一定要上传图片。',
         palette: ['#EC4899', '#0F172A'],
         workflow: {
           "12": { "class_type": "LoadImage", "inputs": { "image": "wan_first_frame.png" }, "_meta": { "title": "VC_BASIC 上传首帧照片" } },
@@ -1834,11 +1835,11 @@
         id: 'kling_motion',
         category: 'video',
         title: '商品 360° 环绕视频',
-        ioTag: '商品图 ➔ 360° 视频',
+        ioTag: '商品图 ➔ 运镜视频',
         trailerType: 'orbit_360',
         previewThumb: COMFY_OFFICIAL_CDN + 'templates/templates-photo_to_product_vid-1.webp',
         previewVideo: COMFY_OFFICIAL_CDN + 'thumbnail/templates-photo_to_product_vid.mp4',
-        effectDesc: 'Wan 2.2 14B 商业广告运镜版：输入 1 张商品主图 ➔ 生成摄影机 360 度环绕/推进运镜的商业广告视频',
+        effectDesc: 'Wan 2.2 14B 图生视频：上传 1 张商品主图 ➔ 生成镜头绕着商品转或推近的广告短片（3~5 秒）。镜头怎么动是靠文字描述，不一定每次都转满一圈。',
         palette: ['#F43F5E', '#1E293B'],
         workflow: {
           "1": { "class_type": "LoadImage", "inputs": { "image": "product_360.png" }, "_meta": { "title": "VC_BASIC 上传商品主图" } },
@@ -1863,15 +1864,15 @@
         id: 'flux_pro',
         category: 'image',
         title: 'Flux.1 商业大片生图',
-        ioTag: '文字 ➔ 超清商业大片',
+        ioTag: '文字 ➔ 1024 方图',
         trailerType: 'studio',
         previewThumb: COMFY_OFFICIAL_CDN + 'templates/flux_dev_full_text_to_image-1.webp',
         previewVideo: COMFY_OFFICIAL_CDN + 'output/api_bfl_flux3_t2v.mp4',
-        effectDesc: 'ComfyUI 官方 Flux.1 Schnell FP8 引擎：输入画面描述词 ➔ 4步极速生成 8K 摄影棚级商业广告大片',
+        effectDesc: 'Flux.1 Schnell 快速生图：打一段画面描述 ➔ 大约 4 步就出一张 1024×1024 的图。适合做概念图、背景图。',
         palette: ['#FC0C97', '#3B0764'],
         workflow: {
           "5": { "class_type": "EmptyLatentImage", "inputs": { "width": 1024, "height": 1024, "batch_size": 1 }, "_meta": { "title": "VC_BASIC 画布比例" } },
-          "6": { "class_type": "CLIPTextEncode", "inputs": { "text": "futuristic crystal perfume bottle floating on pink silk clouds, soft studio rim lighting, 8k commercial photography masterpiece" }, "_meta": { "title": "VC_BASIC 画面描述" } },
+          "6": { "class_type": "CLIPTextEncode", "inputs": { "text": "futuristic crystal perfume bottle floating on pink silk clouds, soft studio rim lighting, commercial product photography, no text" }, "_meta": { "title": "VC_BASIC 画面描述" } },
           "3": { "class_type": "KSampler", "inputs": { "seed": 88421029, "steps": 4, "cfg": 1.0 }, "_meta": { "title": "VC_ADV Flux 采样步数与种子" } }
         }
       },
@@ -1928,10 +1929,10 @@
         id: 'sd15_fast',
         category: 'image',
         title: 'SD 1.5 极速生图',
-        ioTag: '文字 ➔ 极速灵感图',
+        ioTag: '文字 ➔ 快速草图',
         trailerType: 'studio',
         previewThumb: COMFY_OFFICIAL_CDN + 'templates/flux_schnell-1.webp',
-        effectDesc: 'ComfyUI 官方实测效果：输入简单画面词 ➔ 2 秒极速生成高清概念草图与构图灵感',
+        effectDesc: 'SD 1.5 老牌模型：打简单画面词 ➔ 很快出一张 768×768 草图，用来试构图和灵感。画质比 Flux 低。',
         palette: ['#EC4899', '#1E293B'],
         workflow: {
           "4": { "class_type": "CheckpointLoaderSimple", "inputs": { "ckpt_name": "v1-5-pruned-emaonly-fp16.safetensors" }, "_meta": { "title": "VC_ADV 模型权重" } },
@@ -1980,11 +1981,11 @@
         id: 'hand_product',
         category: 'product',
         title: '模特手拿商品种草图',
-        ioTag: '商品图 ➔ 手持特写图',
+        ioTag: '商品图 ➔ AI 重画种草图',
         trailerType: 'studio',
         previewThumb: COMFY_OFFICIAL_CDN + 'templates/templates-subject_holding_product.app-1.webp',
         previewVideo: COMFY_OFFICIAL_CDN + 'output/template_product_placement.mp4',
-        effectDesc: 'ComfyUI 官方实测效果：上传美妆/小商品图 ➔ 自动生成真实模特手部拿着该商品展示的种草大片',
+        effectDesc: '以你上传的商品图做底，AI 按你的描述重新画成「手拿商品」的种草图。注意：商品的字和细节会被重画，不会 100% 一样。',
         palette: ['#F43F5E', '#3B0764'],
         workflow: {
           "10": { "class_type": "LoadImage", "inputs": { "image": "cosmetic_item.png" }, "_meta": { "title": "VC_BASIC 上传商品图片" } },
@@ -2014,13 +2015,13 @@
         id: 'kv_poster',
         category: 'poster',
         title: '品牌主视觉海报',
-        ioTag: '参考图+词 ➔ KV 海报',
+        ioTag: '参考图/文字 ➔ 海报画面',
         trailerType: 'studio',
         previewThumb: COMFY_OFFICIAL_CDN + 'templates/templates-poster_product_integration-1.webp',
-        effectDesc: 'ComfyUI 官方实测效果：输入品牌主题与构图参考 ➔ 生成高冲击力商业主视觉宣传海报',
+        effectDesc: '打海报主题（可加一张参考图做底）➔ AI 画出海报的主画面。文字和 Logo 请之后自己用设计软件加上去。',
         palette: ['#FC0C97', '#0F172A'],
         workflow: {
-          "6": { "class_type": "CLIPTextEncode", "inputs": { "text": "modern minimalist fashion brand key visual poster, vibrant magenta and pure white geometric composition, 8k commercial design" }, "_meta": { "title": "VC_BASIC 海报主视觉词" } },
+          "6": { "class_type": "CLIPTextEncode", "inputs": { "text": "minimalist fashion brand key visual, a model in a flowing magenta dress posing on a pure white set with bold geometric shapes, editorial studio lighting, clean empty space at the top for a headline, no text, no letters" }, "_meta": { "title": "VC_BASIC 海报主视觉词" } },
           "18": { "class_type": "LoadImage", "inputs": { "image": "logo_ref.png" }, "_meta": { "title": "VC_BASIC 上传品牌参考图" } },
           "5": { "class_type": "EmptyLatentImage", "inputs": { "width": 768, "height": 1024, "batch_size": 1 }, "_meta": { "title": "VC_BASIC 海报版式比例" } }
         }
@@ -2045,10 +2046,10 @@
         id: 'blindbox_3d',
         category: 'poster',
         title: '3D 潮玩盲盒公仔',
-        ioTag: '照片/描述 ➔ 3D 公仔',
+        ioTag: '照片/描述 ➔ 3D 公仔风图',
         trailerType: 'orbit_360',
         previewThumb: COMFY_OFFICIAL_CDN + 'templates/3d_hunyuan3d-v2.1-1.webp',
-        effectDesc: 'ComfyUI 官方实测效果：输入人物照或造型词 ➔ 生成泡泡玛特风格的 Q 版 3D 搪胶盲盒公仔',
+        effectDesc: '打公仔造型描述（可加一张人物照做底）➔ AI 画出 Q 版 3D 盲盒公仔风格的图片（是图片，不是 3D 模型文件）。',
         palette: ['#FC0C97', '#3B0764'],
         workflow: {
           "1": { "class_type": "LoadImage", "inputs": { "image": "person_ref.png" }, "_meta": { "title": "VC_BASIC 上传人物/形象参考图 (可选)" } },
@@ -2060,18 +2061,25 @@
         id: 'xhs_cover',
         category: 'poster',
         title: '小红书 / IG 爆款封面',
-        ioTag: '主图 ➔ 杂志感封面',
+        ioTag: '主图 ➔ 杂志感封面图',
         trailerType: 'studio',
         previewThumb: COMFY_OFFICIAL_CDN + 'templates/template_sferro21_product_ad.app-1.webp',
-        effectDesc: 'ComfyUI 官方实测效果：上传主体照片 ➔ 生成 3:4 竖版高级杂志留白感种草封面',
+        effectDesc: '以你上传的主体照片做底，AI 重新画成有杂志感、有留白的封面图。标题文字请之后自己加。',
         palette: ['#F43F5E', '#1E1B4B'],
         workflow: {
           "1": { "class_type": "LoadImage", "inputs": { "image": "cover_main.png" }, "_meta": { "title": "VC_BASIC 上传封面主体图" } },
-          "6": { "class_type": "CLIPTextEncode", "inputs": { "text": "editorial magazine cover photography, clean composition, vibrant modern aesthetic, natural sunlight, 8k" }, "_meta": { "title": "VC_BASIC 封面风格描述" } },
+          "6": { "class_type": "CLIPTextEncode", "inputs": { "text": "editorial magazine cover photography, clean composition with empty space at the top, vibrant modern aesthetic, natural sunlight, no text" }, "_meta": { "title": "VC_BASIC 封面风格描述" } },
           "5": { "class_type": "EmptyLatentImage", "inputs": { "width": 768, "height": 1024, "batch_size": 1 }, "_meta": { "title": "VC_BASIC 封面比例" } }
         }
       }
     };
+
+    // 【诚实规则】这 7 个模板云端没有装真正的工具（换脸/打光/放大/换衣/抠图/贴Logo/线稿控制），
+    // 只是把第一张图重画一遍，所以先藏起来，等真工具装好、测试过才放回来。
+    const HIDDEN_FAKE_TEMPLATES = ['supir_upscale', 'pulid_face', 'ic_light', 'product_bg', 'virtual_tryon', 'logo_mockup', 'sketch_to_3d',
+      // 2026-12-06 实测：会跑，但做不到它讲的效果（VACE 换成另一个人；封面几乎没变化），先藏起来
+      'wan_vace', 'xhs_cover'];
+    HIDDEN_FAKE_TEMPLATES.forEach(k => { delete SUB_TEMPLATES[k]; });
 
     const SAMPLE_PROMPTS = [
       '电影级航拍镜头缓缓推进，霓虹灯闪烁的赛博朋克未来都市夜景，极致丝滑运镜',
@@ -3640,10 +3648,15 @@ detailed_description:
               if (SUB_TEMPLATES[k]) {
                 base[k].previewThumb = SUB_TEMPLATES[k].previewThumb;
                 base[k].previewVideo = SUB_TEMPLATES[k].previewVideo;
+                // 名字和说明永远用最新版（旧的浏览器存档里可能还写着夸大的说明）
+                base[k].title = SUB_TEMPLATES[k].title;
+                base[k].ioTag = SUB_TEMPLATES[k].ioTag;
+                base[k].effectDesc = SUB_TEMPLATES[k].effectDesc;
               }
             });
           }
         }
+        HIDDEN_FAKE_TEMPLATES.forEach(k => { delete base[k]; });
         Object.keys(base).forEach(k => {
           if (k.startsWith('custom_') && base[k]) {
             base[k].workflow = normalizeWorkflowObject(base[k].workflow || {});

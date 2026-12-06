@@ -6,3 +6,6 @@ demo_skill_*.html
 skill_compare.html
 modal_comfy.py
 *.json
+
+STUDIO-KEY.txt
+.studio-secret.env

@@ -254,7 +254,7 @@
         </div>
         <div>
           <h1 class="brand-font font-extrabold text-xl tracking-tight text-white">HMI STUDIO</h1>
-          <p class="text-xs text-slate-400 mt-1">请输入访问密码进入工作台</p>
+          <p class="text-xs text-slate-400 mt-1">请输入工作室钥匙进入工作台</p>
         </div>
       </div>
 
@@ -264,7 +264,7 @@
             id="auth-password-input"
             type="password"
             autocomplete="current-password"
-            placeholder="输入访问密码..."
+            placeholder="贴上工作室钥匙 (hmi-...)"
             autofocus
             class="saas-input w-full rounded-xl bg-[#0D0F16] border border-white/15 px-4 py-3 pr-10 text-sm text-white placeholder-slate-500 focus:border-[#FC0C97]"
           />
@@ -279,7 +279,7 @@
         </div>
 
         <div id="auth-error-msg" class="hidden text-xs font-semibold text-rose-400 text-center">
-          密码不正确，请重新输入
+          钥匙不对，请重新输入
         </div>
 
         <button
@@ -897,7 +897,7 @@
         </div>
         <div>
           <label class="text-xs font-semibold text-slate-700 block mb-1">接口密钥 (API Key)</label>
-          <input id="cfg-api-key" type="password" value="" placeholder="登录密码验证后自动解锁" class="saas-input w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-800" />
+          <input id="cfg-api-key" type="password" value="" placeholder="登录后自动填入" class="saas-input w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-800" />
         </div>
       </div>
 
@@ -1008,56 +1008,117 @@
 
   <script>
     // =========================================================================
-    // 0. Password-Only Access Gate (SHA-256 Verified + API Key Unlock)
+    // 0. Access Gate —— 钥匙不再写在网页里，由云端后台检查
     // =========================================================================
-    const STUDIO_AUTH_HASH = '2a89d22565f78f6e2c3695ff42076b5e4af8db89c298a182a906e49e951c39d2';
-    const STUDIO_ENCRYPTED_KEY = [27, 6, 68, 91, 87, 85, 94, 17, 64, 26, 93, 91, 74, 93, 28, 64, 2, 93, 65];
-    const STUDIO_SESSION_KEY = 'hmi_studio_unlocked_pw';
+    const STUDIO_KEY_STORAGE = 'hmi_studio_access_key_v3';
+    const DEFAULT_CREDIT_BASE = 'https://eekeong--comfy-credit-api.us-east.modal.run';
+    let studioAccessKey = '';
+    try {
+      sessionStorage.removeItem('hmi_studio_unlocked_pw');
+      studioAccessKey = localStorage.getItem(STUDIO_KEY_STORAGE) || '';
+    } catch (e) {}
 
-    async function sha256Hex(str) {
-      if (window.crypto && window.crypto.subtle) {
-        const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-      }
-      return '';
-    }
+    function getStudioKey() { return studioAccessKey; }
 
-    function decryptApiKeyWithPassword(pw) {
-      if (!pw) return '';
-      return STUDIO_ENCRYPTED_KEY.map((b, i) => String.fromCharCode(b ^ pw.charCodeAt(i % pw.length))).join('');
-    }
-
-    async function verifyAndUnlockStudio(pw) {
-      if (!pw) return false;
-      const hash = await sha256Hex(pw);
-      const unlockedKey = decryptApiKeyWithPassword(pw);
-      const isValid = (hash === STUDIO_AUTH_HASH) || (unlockedKey.startsWith('sk-comfy-'));
-      if (!isValid) return false;
-
+    function setStudioKey(k) {
+      studioAccessKey = k || '';
+      try {
+        if (studioAccessKey) localStorage.setItem(STUDIO_KEY_STORAGE, studioAccessKey);
+        else localStorage.removeItem(STUDIO_KEY_STORAGE);
+      } catch (e) {}
       const keyInput = document.getElementById('cfg-api-key');
-      if (keyInput) keyInput.value = unlockedKey;
+      if (keyInput) keyInput.value = studioAccessKey;
+    }
 
+    function isCreditApiUrl(url) {
+      if (typeof url !== 'string' || !url) return false;
+      if (url.includes('comfy-credit-api')) return true;
+      try {
+        return getModalAccounts().some(a => a.cloudBaseUrl && url.startsWith(a.cloudBaseUrl));
+      } catch (e) { return false; }
+    }
+
+    // 给云端「账房」的网址自动带上钥匙
+    function withStudioKey(url) {
+      if (!isCreditApiUrl(url) || /[?&]key=/.test(url) || !studioAccessKey) return url;
+      return url + (url.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(studioAccessKey);
+    }
+
+    const __rawFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      if (typeof input === 'string') input = withStudioKey(input);
+      else if (input && typeof input.url === 'string' && isCreditApiUrl(input.url)) input = new Request(withStudioKey(input.url), input);
+      return __rawFetch(input, init);
+    };
+
+    // 作品历史里的视频/图片网址也自动带上钥匙
+    function patchMediaEl(el) {
+      if (!el || !el.getAttribute) return;
+      ['src', 'href', 'poster'].forEach(attr => {
+        const v = el.getAttribute(attr);
+        if (v && isCreditApiUrl(v)) {
+          const nv = withStudioKey(v);
+          if (nv !== v) el.setAttribute(attr, nv);
+        }
+      });
+    }
+    function patchAllMedia(root) {
+      if (!root || !root.querySelectorAll) return;
+      patchMediaEl(root);
+      root.querySelectorAll('img,video,source,a,audio').forEach(patchMediaEl);
+    }
+    new MutationObserver(muts => {
+      if (!studioAccessKey) return;
+      muts.forEach(m => {
+        if (m.type === 'attributes') patchMediaEl(m.target);
+        else m.addedNodes.forEach(n => { if (n.nodeType === 1) patchAllMedia(n); });
+      });
+    }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src', 'href', 'poster'] });
+
+    function getActiveCreditBase() {
+      let base = '';
+      try { base = getActiveModalAccount().cloudBaseUrl || ''; } catch (e) {}
+      return (base || DEFAULT_CREDIT_BASE).replace(/\/+$/, '');
+    }
+
+    // 返回 'ok' | 'bad' (钥匙不对) | 'net' (网络/云端没回应)
+    async function checkStudioKey(key) {
+      try {
+        const r = await __rawFetch(`${getActiveCreditBase()}/auth_check?key=${encodeURIComponent(key)}`, { cache: 'no-store' });
+        if (r.status === 401) return 'bad';
+        return r.ok ? 'ok' : 'net';
+      } catch (e) {
+        return 'net';
+      }
+    }
+
+    function unlockStudioUI() {
       const gate = document.getElementById('auth-login-gate');
       if (gate) gate.classList.add('hidden');
-      try { sessionStorage.setItem(STUDIO_SESSION_KEY, pw); } catch (e) {}
-      return true;
+      patchAllMedia(document.body);
+      try { fetchModalLiveCredits(false); } catch (e) {}
+      try { syncCloudHistoryFromModal(); } catch (e) {}
     }
 
     async function handleStudioPasswordLogin(e) {
       if (e) e.preventDefault();
       const inputEl = document.getElementById('auth-password-input');
       const errEl = document.getElementById('auth-error-msg');
-      const pw = (inputEl?.value || '').trim();
-      const ok = await verifyAndUnlockStudio(pw);
-      if (!ok) {
-        if (errEl) errEl.classList.remove('hidden');
-        if (inputEl) {
-          inputEl.value = '';
-          inputEl.focus();
-        }
-      } else {
+      const key = (inputEl?.value || '').trim();
+      if (!key) return;
+      if (errEl) { errEl.textContent = '检查钥匙中...（云端开机最多等 10 秒）'; errEl.classList.remove('hidden'); }
+      const result = await checkStudioKey(key);
+      if (result === 'ok') {
         if (errEl) errEl.classList.add('hidden');
+        setStudioKey(key);
+        unlockStudioUI();
+        return;
       }
+      if (errEl) {
+        errEl.textContent = result === 'bad' ? '钥匙不对，请重新输入' : '连不上云端，请检查网络后再试';
+        errEl.classList.remove('hidden');
+      }
+      if (inputEl && result === 'bad') { inputEl.value = ''; inputEl.focus(); }
     }
 
     function toggleAuthPasswordVisibility() {
@@ -1067,9 +1128,7 @@
     }
 
     function lockStudioSession() {
-      try { sessionStorage.removeItem(STUDIO_SESSION_KEY); } catch (e) {}
-      const keyInput = document.getElementById('cfg-api-key');
-      if (keyInput) keyInput.value = '';
+      setStudioKey('');
       const inputEl = document.getElementById('auth-password-input');
       if (inputEl) inputEl.value = '';
       const gate = document.getElementById('auth-login-gate');
@@ -1078,12 +1137,13 @@
     }
 
     async function initStudioAuthGate() {
-      try {
-        const savedPw = sessionStorage.getItem(STUDIO_SESSION_KEY);
-        if (savedPw) {
-          await verifyAndUnlockStudio(savedPw);
-        }
-      } catch (e) {}
+      if (!studioAccessKey) return;
+      setStudioKey(studioAccessKey);
+      const gate = document.getElementById('auth-login-gate');
+      if (gate) gate.classList.add('hidden');
+      const result = await checkStudioKey(studioAccessKey);
+      if (result === 'bad') lockStudioSession();
+      else if (result === 'ok') unlockStudioUI();
     }
 
     // =========================================================================
@@ -1100,7 +1160,7 @@
         apiUrl: 'https://eekeong--comfy-headless-api.us-east.modal.run/generate',
         creditUrl: 'https://eekeong--comfy-credit-api.us-east.modal.run/credits',
         cloudBaseUrl: 'https://eekeong--comfy-credit-api.us-east.modal.run',
-        apiKey: 'sk-comfy-secret-key',
+        apiKey: '',
         isDefault: true
       },
       {
@@ -1110,7 +1170,7 @@
         apiUrl: 'https://marketing-34917--comfy-headless-api.us-east.modal.run/generate',
         creditUrl: 'https://marketing-34917--comfy-credit-api.us-east.modal.run/credits',
         cloudBaseUrl: 'https://marketing-34917--comfy-credit-api.us-east.modal.run',
-        apiKey: 'sk-comfy-secret-key',
+        apiKey: '',
         isDefault: false
       }
     ];
@@ -1189,8 +1249,8 @@
       if (cfgUrlInput && active.apiUrl) cfgUrlInput.value = active.apiUrl;
 
       const cfgKeyInput = document.getElementById('cfg-api-key');
-      if (cfgKeyInput && active.apiKey && !cfgKeyInput.value) {
-        cfgKeyInput.value = active.apiKey;
+      if (cfgKeyInput && !cfgKeyInput.value && getStudioKey()) {
+        cfgKeyInput.value = getStudioKey();
       }
     }
 
@@ -1254,7 +1314,7 @@
         apiUrl: customApi || `https://${ws}--comfy-headless-api.us-east.modal.run/generate`,
         creditUrl: customCredit ? `${customCredit.replace(/\/+$/, '')}/credits` : `https://${ws}--comfy-credit-api.us-east.modal.run/credits`,
         cloudBaseUrl: customCredit || `https://${ws}--comfy-credit-api.us-east.modal.run`,
-        apiKey: 'sk-comfy-secret-key',
+        apiKey: '',
         isDefault: false
       };
 
@@ -4595,7 +4655,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       try {
         const apiUrl = (document.getElementById('cfg-api-url')?.value || 'https://eekeong--comfy-headless-api.us-east.modal.run/generate').trim();
         const interruptUrl = apiUrl.replace(/\/generate(_stream)?\/?$/, '/interrupt');
-        const apiKey = (document.getElementById('cfg-api-key')?.value || 'sk-comfy-secret-key').trim();
+        const apiKey = (document.getElementById('cfg-api-key')?.value || getStudioKey()).trim();
         fetch(interruptUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -5438,7 +5498,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
           fbEl.textContent = '⏳ 正在呼叫云端真 AI 编剧为你创作完整剧本、人物三视图设定与分镜镜头...';
           fbEl.classList.remove('hidden');
         }
-        const resp = await fetch(`${CREDIT_API_BASE}/ai_expand_idea`, {
+        const resp = await fetch(`${getActiveCreditBase()}/ai_expand_idea`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -5519,7 +5579,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
     }
 
     async function callRealLlmForScriptBreakdown(rawText, apiKey) {
-      const resp = await fetch(`${CREDIT_API_BASE}/ai_breakdown`, {
+      const resp = await fetch(`${getActiveCreditBase()}/ai_breakdown`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -6207,7 +6267,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
 
         const apiUrl = (document.getElementById('cfg-api-url')?.value || 'https://eekeong--comfy-headless-api.us-east.modal.run/generate').trim();
         const streamUrl = apiUrl.replace(/\/generate\/?$/, '/generate_stream');
-        const apiKey = (document.getElementById('cfg-api-key')?.value || 'sk-comfy-secret-key').trim();
+        const apiKey = (document.getElementById('cfg-api-key')?.value || getStudioKey()).trim();
 
         const workflowOverride = {
           "5": {
@@ -6446,7 +6506,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
 
         const baseApiUrl = (document.getElementById('cfg-api-url')?.value || 'https://eekeong--comfy-headless-api.us-east.modal.run/generate').trim();
         const streamUrl = baseApiUrl.replace(/\/generate\/?$/, '/generate_stream');
-        const apiKey = (document.getElementById('cfg-api-key')?.value || 'sk-comfy-secret-key').trim();
+        const apiKey = (document.getElementById('cfg-api-key')?.value || getStudioKey()).trim();
 
         const t0 = performance.now();
         const resp = await fetch(streamUrl, {

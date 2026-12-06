@@ -573,6 +573,7 @@
           <div class="flex items-center gap-2.5">
             <span class="w-6 h-6 rounded-full bg-[#FC0C97] text-white text-xs font-extrabold flex items-center justify-center">1</span>
             <span class="font-bold text-sm text-slate-900">剧本与画风</span>
+            <a href="guide.html#film" target="_blank" rel="noopener" class="text-xs font-bold text-[#FC0C97] hover:underline">第一次用？看 7 步教学</a>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="loadPipelinePreset('sejarah_kedaulatan')" class="px-3 py-1.5 rounded-lg bg-[#FDF2F8] hover:bg-[#FC0C97] text-[#FC0C97] hover:text-white border border-[#FC0C97]/30 text-xs font-bold cursor-pointer transition">
@@ -614,8 +615,7 @@
           <div>
             <label class="text-xs font-bold text-slate-700 block mb-1.5">视频引擎</label>
             <select id="pipe-engine-select" onchange="onPipelineConfigChange()" class="saas-input w-full rounded-lg border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-800 bg-white">
-              <option value="minimax_h3">MiniMax H3 (多镜运镜 + 讲话配音)</option>
-              <option value="anisora_2d">B站 AniSora V3.2 (2D 动画专精)</option>
+              <option value="minimax_h3">MiniMax H3（会说话 · 认得角色图）</option>
             </select>
           </div>
         </div>
@@ -635,14 +635,14 @@
           <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
             <input id="pipe-one-line-idea" type="text" value="我想拍一个吉隆坡少年在夜市捡到神秘怀表的动漫短片" placeholder="只有一句话点子？在这里输入（例如：大马小学生在食堂发现咖喱角会说话）..." class="saas-input flex-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-800 bg-white" />
             <button id="btn-pipe-expand-idea" onclick="expandOneLineIdeaToScript()" class="py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-[#FC0C97] text-white text-xs font-bold cursor-pointer transition whitespace-nowrap">
-              🤖 一句话真 AI 写剧本+分镜
+              🤖 一句话写剧本
             </button>
           </div>
           <textarea id="pipe-raw-script" rows="7" class="saas-input w-full rounded-xl border border-slate-200 p-3.5 text-xs text-slate-800 leading-relaxed font-mono" placeholder="贴入任何故事大纲、课本笔记或剧本（不需要固定格式，直接点右下角让真 AI 导演拆解）..."></textarea>
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div id="pipe-parse-feedback" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg hidden"></div>
             <button id="btn-pipe-parse-script" onclick="parseScriptIntoPipelineCards(true)" class="ml-auto py-2.5 px-5 rounded-xl bg-[#FC0C97] hover:bg-[#e00985] text-white text-xs font-bold cursor-pointer transition shadow-sm">
-              🤖 用真 AI 导演拆解剧本清单
+              🤖 AI 拆剧本
             </button>
           </div>
         </div>
@@ -655,13 +655,13 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div class="flex items-center gap-2.5">
             <span class="w-6 h-6 rounded-full bg-[#FC0C97] text-white text-xs font-extrabold flex items-center justify-center">2</span>
-            <span class="font-bold text-sm text-slate-900">人物、场景与分镜图</span>
+            <span class="font-bold text-sm text-slate-900">角色三视图、场景、分镜</span>
             <span id="pipe-approval-summary-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">已确认 0 / 0</span>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
             <button id="btn-pipe-gen-all-images" onclick="generateAllPipelineImages(false)" class="px-4 py-2 rounded-xl bg-[#FC0C97] hover:bg-[#e00985] text-white text-xs font-bold cursor-pointer shadow-xs">
-              生成全部未出图片
+              画全部还没画的图
             </button>
             <button onclick="generateAllPipelineImages(true)" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:border-[#FC0C97] bg-white text-slate-700 hover:text-[#FC0C97] text-xs font-semibold cursor-pointer">
               全部重画
@@ -716,53 +716,52 @@
           <div class="flex items-center justify-between border-b border-white/10 pb-3">
             <div class="flex items-center gap-2.5">
               <span class="w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center">3</span>
-              <span class="font-bold text-sm text-white">合成视频</span>
+              <span class="font-bold text-sm text-white">拍片 + 接片</span>
             </div>
-            <span id="pipe-ready-indicator" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
-              已就绪
-            </span>
           </div>
 
           <div class="grid grid-cols-3 gap-3">
             <div>
               <label class="text-xs font-semibold text-slate-300 block mb-1.5">画质</label>
-              <select id="pipe-video-res" class="w-full rounded-lg bg-white/10 border border-white/15 px-3 py-2 text-xs font-semibold text-white">
-                <option value="768P (标准推荐)" class="text-slate-900" selected>768P</option>
-                <option value="1080P (超清尊享)" class="text-slate-900">1080P</option>
-                <option value="480P (极速预览)" class="text-slate-900">480P</option>
+              <select id="pipe-video-res" onchange="updatePipelineCostEstimate()" class="w-full rounded-lg bg-white/10 border border-white/15 px-3 py-2 text-xs font-semibold text-white">
+                <option value="768P" class="text-slate-900" selected>768P（推荐）</option>
+                <option value="1080P" class="text-slate-900">1080P（较贵较慢）</option>
+                <option value="480P" class="text-slate-900">480P（试拍用）</option>
               </select>
             </div>
-            <div>
-              <label class="text-xs font-semibold text-slate-300 block mb-1.5">时长</label>
-              <select id="pipe-video-dur" class="w-full rounded-lg bg-white/10 border border-white/15 px-3 py-2 text-xs font-semibold text-white">
-                <option value="10s" class="text-slate-900" selected>10 秒</option>
-                <option value="15s" class="text-slate-900">15 秒</option>
-                <option value="5s" class="text-slate-900">5 秒</option>
-              </select>
-            </div>
-            <div>
-              <label class="text-xs font-semibold text-slate-300 block mb-1.5">环境音轨</label>
-              <input id="pipe-soundscape" type="text" oninput="compilePipelineMasterPrompt()" value="Cinematic dramatic atmosphere, subtle room reverb, footsteps and cloth rustling, high-fidelity Mandarin dialogue." class="w-full rounded-lg bg-white/10 border border-white/15 px-3 py-2 text-xs text-white" />
+            <div class="col-span-2">
+              <label class="text-xs font-semibold text-slate-300 block mb-1.5">环境声（英文）</label>
+              <input id="pipe-soundscape" type="text" oninput="compilePipelineMasterPrompt()" value="Natural ambience of the location, soft room tone, footsteps and cloth rustling." class="w-full rounded-lg bg-white/10 border border-white/15 px-3 py-2 text-xs text-white" />
             </div>
           </div>
 
-          <div class="flex flex-col gap-1.5">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-semibold text-slate-300">总指令</label>
-              <button onclick="compilePipelineMasterPrompt()" class="text-xs text-slate-400 hover:text-white underline cursor-pointer">同步</button>
+          <div class="rounded-xl bg-white/5 border border-white/10 p-3 flex flex-col gap-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-300">拍摄进度（每一镜一段，最多 4 镜同时拍）</span>
             </div>
-            <textarea id="pipe-compiled-prompt" rows="7" class="w-full rounded-xl bg-black/50 border border-white/15 p-3 text-xs text-emerald-300 font-mono leading-relaxed"></textarea>
+            <div id="pipe-shot-progress-list" class="flex flex-col"></div>
+            <div id="pipe-cost-estimate" class="text-[11px] text-slate-400 pt-1.5"></div>
           </div>
 
-          <button id="btn-pipe-generate-video" onclick="runPipelineFinalVideoGeneration()" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#FC0C97] to-purple-600 hover:from-[#e00985] hover:to-purple-700 text-white font-bold text-sm cursor-pointer shadow-lg flex items-center justify-center gap-2 transition">
-            <span>合成最终视频</span>
-          </button>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="btn-pipe-generate-video" onclick="runPipelineFinalVideoGeneration()" class="col-span-2 py-3.5 px-5 rounded-xl bg-[#FC0C97] hover:bg-[#e00985] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm cursor-pointer shadow-lg flex items-center justify-center gap-2 transition">
+              <span>🎬 开拍全部镜头</span>
+            </button>
+            <button id="btn-pipe-join" onclick="joinPipelineFilm()" disabled class="py-3.5 px-3 rounded-xl border border-white/20 hover:border-[#FC0C97] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs cursor-pointer transition">
+              🎞️ 接成完整片
+            </button>
+          </div>
+
+          <details class="rounded-xl bg-black/30 border border-white/10 p-3">
+            <summary class="text-xs font-semibold text-slate-300 cursor-pointer">看每一镜发给 MiniMax 的指令（官方格式，自动生成）</summary>
+            <textarea id="pipe-compiled-prompt" rows="10" readonly class="mt-2 w-full rounded-lg bg-black/50 border border-white/15 p-3 text-[11px] text-emerald-300 font-mono leading-relaxed"></textarea>
+          </details>
         </div>
 
         <!-- Right 6 Cols -->
         <div class="lg:col-span-6 flex flex-col gap-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-300">视频预览</span>
+            <span class="text-xs font-bold text-slate-300">完整成片</span>
             <span id="pipe-video-status-badge" class="px-2 py-0.5 rounded bg-white/10 text-xs text-slate-300">就绪</span>
           </div>
 
@@ -780,7 +779,7 @@
 
           <div class="rounded-xl bg-white/5 border border-white/10 p-3.5 flex flex-col gap-2">
             <div class="flex items-center justify-between text-xs text-slate-300">
-              <span class="font-semibold">已打包素材</span>
+              <span class="font-semibold">会交给 MiniMax 的图</span>
               <span id="pipe-packed-count-label" class="text-pink-300 font-semibold"></span>
             </div>
             <div id="pipe-packed-assets-strip" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
@@ -5004,10 +5003,10 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
     // OFFICIAL SHORT-DRAMA + H3 PIPELINE (Script -> Images -> Confirm -> Video)
     // =========================================================================
     const PIPELINE_STYLE_TAGS = {
-      cinective_3d: '3D Pixar/Disney feature animation style, stylized 3D CG character render, rich subsurface scattering skin, cinematic warm torchlight and rim lighting, ultra-detailed 8k',
-      anime_sakuga: 'Ufotable and Hoyoverse high-end 2D anime game cutscene style, razor-sharp cel shading, dynamic sakuga keyframe illustration, glowing rim light, crisp anime linework, 8k',
-      arcane_cg: 'Arcane Fortiche 2.5D hand-painted oil texture animation style, expressive painterly brushstrokes on 3D forms, dramatic neon and moody chiaroscuro lighting, 8k',
-      live_cinema: 'Photorealistic live-action cinema still, shot on ARRI Alexa Mini LF with 35mm anamorphic lens, natural skin pores, shallow depth of field, dramatic film color grading, 8k'
+      cinective_3d: '3D Pixar/Disney feature animation style, stylized 3D CG character render, rich subsurface scattering skin, cinematic warm torchlight and rim lighting',
+      anime_sakuga: 'Ufotable and Hoyoverse high-end 2D anime game cutscene style, razor-sharp cel shading, dynamic sakuga keyframe illustration, glowing rim light, crisp anime linework',
+      arcane_cg: 'Arcane Fortiche 2.5D hand-painted oil texture animation style, expressive painterly brushstrokes on 3D forms, dramatic neon and moody chiaroscuro lighting',
+      live_cinema: 'Photorealistic live-action cinema still, shot on ARRI Alexa Mini LF with 35mm anamorphic lens, natural skin pores, shallow depth of field, dramatic film color grading'
     };
 
     const PIPELINE_PRESETS = {
@@ -5461,7 +5460,9 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       scenes: [],
       shots: [],
       isGeneratingImages: false,
-      isGeneratingVideo: false
+      isGeneratingVideo: false,
+      isJoining: false,
+      film: null
     };
 
     function loadPipelinePreset(key) {
@@ -5473,6 +5474,8 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       pipelineState.characters = JSON.parse(JSON.stringify(preset.characters));
       pipelineState.scenes = JSON.parse(JSON.stringify(preset.scenes));
       pipelineState.shots = JSON.parse(JSON.stringify(preset.shots));
+      normalizeAllPipelineShots();
+      pipelineState.film = null;
 
       const styleEl = document.getElementById('pipe-style-select');
       const ratioEl = document.getElementById('pipe-ratio-select');
@@ -5486,11 +5489,8 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       if (scriptEl) scriptEl.value = preset.rawScript;
       if (soundEl) soundEl.value = preset.soundscape;
 
-      // Preload existing video into player if detective preset
       const vidEl = document.getElementById('pipe-final-video');
-      if (vidEl && key === 'detective') {
-        vidEl.src = './recovered_outputs/MiniMax_H3_00004_.mp4';
-      }
+      if (vidEl) vidEl.removeAttribute('src');
 
       renderAllPipelineCards();
     }
@@ -5540,45 +5540,16 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
         if (scriptEl && aiData.script_text) {
           scriptEl.value = aiData.script_text;
         }
-        if (Array.isArray(aiData.characters) && aiData.characters.length > 0) {
-          pipelineState.characters = aiData.characters.map((c, i) => ({
-            id: 'pchar_' + Date.now() + '_' + i,
-            name: c.name || `角色 ${i + 1}`,
-            prompt: c.prompt || '',
-            img: '',
-            confirmed: false
-          }));
-        }
-        if (Array.isArray(aiData.scenes) && aiData.scenes.length > 0) {
-          pipelineState.scenes = aiData.scenes.map((s, i) => ({
-            id: 'pscene_' + Date.now() + '_' + i,
-            name: s.name || `主场景 ${i + 1}`,
-            prompt: s.prompt || '',
-            img: '',
-            confirmed: false
-          }));
-        }
-        if (Array.isArray(aiData.shots) && aiData.shots.length > 0) {
-          pipelineState.shots = aiData.shots.map((sh, i) => ({
-            id: 'pshot_' + Date.now() + '_' + i,
-            time: sh.time || `${i * 5}-${(i + 1) * 5}秒`,
-            camera: sh.camera || '缓慢推镜 (Dolly In)',
-            speaker: sh.speaker || '<Subject 1>',
-            prompt: sh.prompt || '',
-            dialogue: sh.dialogue || '',
-            img: '',
-            confirmed: false
-          }));
-        }
+        applyStoryboardData(aiData);
         renderAllPipelineCards();
         if (fbEl) {
-          fbEl.textContent = `🤖 真 AI 创作完成！已为你写好剧本并拆出 ${pipelineState.characters.length} 个角色、${pipelineState.scenes.length} 个场景、${pipelineState.shots.length} 个分镜！`;
+          fbEl.textContent = `🤖 AI 写好了剧本：${pipelineState.characters.length} 个角色、${pipelineState.scenes.length} 个场景、${pipelineState.shots.length} 个镜头。请检查每一镜。`;
           fbEl.classList.remove('hidden');
         }
       } catch (err) {
         alert(`真 AI 写剧本失败：${err.message || err}`);
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '🤖 一句话真 AI 写剧本+分镜'; }
+        if (btn) { btn.disabled = false; btn.textContent = '🤖 一句话写剧本'; }
       }
     }
 
@@ -5593,13 +5564,13 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
           badge.textContent = `🤖 已切换为你自带的 ${provider} 大脑`;
           badge.className = 'px-2 py-0.5 rounded bg-emerald-600 text-white font-bold';
         }
-        if (btn) btn.textContent = `🤖 用 ${provider} 拆解剧本清单`;
+        if (btn) btn.textContent = `🤖 用 ${provider} 拆剧本`;
       } else {
         if (badge) {
           badge.textContent = '🤖 已内置云端免 Key 真实 AI 导演大脑（RM 0 免费）';
           badge.className = 'px-2 py-0.5 rounded bg-emerald-600 text-white font-bold';
         }
-        if (btn) btn.textContent = '🤖 用真 AI 导演拆解剧本清单';
+        if (btn) btn.textContent = '🤖 AI 拆剧本';
       }
     }
 
@@ -5621,351 +5592,194 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       return resJson.data;
     }
 
+    // ---------- 分镜板：数据整理 ----------
+    const PIPE_CAMERAS = [
+      { key: 'dolly_in', label: '缓慢推镜 (Dolly In)', en: 'The camera slowly dollies in.' },
+      { key: 'dolly_out', label: '缓慢拉远 (Dolly Out)', en: 'The camera slowly pulls back.' },
+      { key: 'pan_left', label: '向左摇镜 (Pan Left)', en: 'The camera pans slowly to the left.' },
+      { key: 'pan_right', label: '向右摇镜 (Pan Right)', en: 'The camera pans slowly to the right.' },
+      { key: 'orbit', label: '环绕运镜 (Orbit)', en: 'The camera slowly orbits around the subjects.' },
+      { key: 'zoom_in', label: '戏剧性变焦推进 (Zoom In)', en: 'The camera zooms in dramatically.' },
+      { key: 'static', label: '固定机位 (Static)', en: 'The camera stays still.' },
+      { key: 'handheld', label: '手持跟拍 (Handheld)', en: 'A handheld camera follows the action.' }
+    ];
+    const PIPE_LANGS = [
+      { key: 'Chinese', label: '华语' },
+      { key: 'Malay', label: 'Malay' },
+      { key: 'English', label: 'English' },
+      { key: 'Cantonese', label: '粤语' }
+    ];
+    const PIPE_MAX_PARALLEL = 4;
+
+    function pipeEsc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function pipeCamera(val) {
+      const v = String(val || '');
+      return PIPE_CAMERAS.find(c => c.key === v || c.label === v)
+        || PIPE_CAMERAS.find(c => v && v.toLowerCase().includes(c.label.match(/\(([^)]+)\)/)[1].toLowerCase().split(' ')[0]))
+        || PIPE_CAMERAS.find(c => c.key === 'static');
+    }
+    function pipeGuessLang(text) {
+      if (/[一-龥]/.test(text || '')) return 'Chinese';
+      if (/\b(lah|tak|saya|awak|kita|jom|ini|itu|apa|tidak|boleh|dengan)\b/i.test(text || '')) return 'Malay';
+      return 'English';
+    }
+    function pipeNewId(prefix) {
+      return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    // 把旧格式 / AI 返回的镜头统一成：出场角色(id)、场景(id)、秒数、谁说话
+    function normalizePipelineShot(sh, i) {
+      const chars = pipelineState.characters;
+      const scenes = pipelineState.scenes;
+      let charIds = Array.isArray(sh.charIds) ? sh.charIds.filter(id => chars.some(c => c.id === id)) : null;
+      if (!charIds) {
+        const nums = [];
+        if (Array.isArray(sh.chars)) sh.chars.forEach(n => nums.push(parseInt(n, 10)));
+        const tagSrc = `${sh.prompt || sh.action || ''} ${sh.speaker || ''}`;
+        (tagSrc.match(/<Subject\s*(\d+)>/gi) || []).forEach(t => nums.push(parseInt(t.replace(/\D/g, ''), 10)));
+        charIds = [];
+        nums.forEach(n => { const c = chars[n - 1]; if (c && !charIds.includes(c.id)) charIds.push(c.id); });
+      }
+      let speakerId = '';
+      if (typeof sh.speakerId === 'string') speakerId = sh.speakerId;
+      else if (typeof sh.speaker === 'number') speakerId = chars[sh.speaker - 1]?.id || '';
+      else {
+        const m = String(sh.speaker || '').match(/<Subject\s*(\d+)>/i);
+        if (m) speakerId = chars[parseInt(m[1], 10) - 1]?.id || '';
+      }
+      const dialogue = String(sh.dialogue || '').trim();
+      if (!dialogue) speakerId = '';
+      if (speakerId && !charIds.includes(speakerId)) charIds.push(speakerId);
+      let sceneId = typeof sh.sceneId === 'string' && scenes.some(s => s.id === sh.sceneId) ? sh.sceneId : '';
+      if (!sceneId && typeof sh.scene === 'number') sceneId = scenes[sh.scene - 1]?.id || '';
+      if (!sceneId) sceneId = scenes[0]?.id || '';
+      let dur = parseInt(sh.dur || sh.duration, 10);
+      if (!(dur === 5 || dur === 10)) dur = dialogue.length > 22 ? 10 : 5;
+      return {
+        id: sh.id || pipeNewId('pshot'),
+        charIds,
+        sceneId,
+        dur,
+        camera: pipeCamera(sh.camera).label,
+        prompt: String(sh.prompt || sh.action || '').trim(),
+        speakerId,
+        dialogue,
+        lang: PIPE_LANGS.some(l => l.key === sh.lang) ? sh.lang : pipeGuessLang(dialogue),
+        img: sh.img || '',
+        video: sh.video && sh.video.status === 'done' ? sh.video : { status: 'idle' }
+      };
+    }
+
+    function normalizeAllPipelineShots() {
+      pipelineState.shots = pipelineState.shots.map((sh, i) => normalizePipelineShot(sh, i));
+    }
+
+    // 套用真 AI 拆出来的结果（角色 / 场景 / 镜头）
+    function applyStoryboardData(aiData) {
+      const chars = Array.isArray(aiData.characters) ? aiData.characters : [];
+      const scenes = Array.isArray(aiData.scenes) ? aiData.scenes : [];
+      const shots = Array.isArray(aiData.shots) ? aiData.shots : [];
+      if (!shots.length) throw new Error('AI 没有给出任何镜头');
+      pipelineState.characters = chars.map((c, i) => ({
+        id: pipeNewId('pchar'),
+        name: c.name || `角色 ${i + 1}`,
+        prompt: c.look || c.prompt || '',
+        voice: c.voice || '',
+        img: '',
+        confirmed: false
+      }));
+      pipelineState.scenes = (scenes.length ? scenes : [{ name: '主场景', prompt: '' }]).map((s, i) => ({
+        id: pipeNewId('pscene'),
+        name: s.name || `场景 ${i + 1}`,
+        prompt: s.prompt || '',
+        img: '',
+        confirmed: false
+      }));
+      const soundEl = document.getElementById('pipe-soundscape');
+      if (soundEl) soundEl.value = aiData.soundscape || 'Natural ambience of the location, soft room tone.';
+      pipelineState.shots = shots.map((sh, i) => normalizePipelineShot({
+        chars: sh.chars, scene: sh.scene, duration: sh.duration, camera: sh.camera,
+        action: sh.action || sh.prompt, speaker: typeof sh.speaker === 'number' ? sh.speaker : parseInt(sh.speaker, 10) || 0,
+        dialogue: sh.dialogue, lang: sh.lang
+      }, i));
+      pipelineState.film = null;
+    }
+
+    // 只认你自己写好的【角色】【场景】【镜头】格式；这一步没有用 AI
+    function parseExplicitStoryboardFormat(rawText) {
+      const lines = rawText.split(/\n+/).map(l => l.trim()).filter(Boolean);
+      const newChars = [], newScenes = [], rawShots = [];
+      lines.forEach(line => {
+        if (/^【?角色\d*】|^Character\s*\d*[:：]/i.test(line)) {
+          const cleaned = line.replace(/^【?角色\d*】?[:：]?|^Character\s*\d*[:：]?/i, '').trim();
+          const parts = cleaned.split(/[:：]/);
+          const name = parts.length > 1 ? parts[0].trim() : `角色 ${newChars.length + 1}`;
+          const old = pipelineState.characters.find(c => c.name === name);
+          newChars.push({ id: old?.id || pipeNewId('pchar'), name, prompt: parts.length > 1 ? parts.slice(1).join('：').trim() : cleaned, voice: old?.voice || '', img: old?.img || '', confirmed: !!(old && old.img && old.confirmed) });
+        } else if (/^【?场景\d*】|^Scene\s*\d*[:：]/i.test(line)) {
+          const cleaned = line.replace(/^【?场景\d*】?[:：]?|^Scene\s*\d*[:：]?/i, '').trim();
+          const parts = cleaned.split(/[:：]/);
+          const name = parts.length > 1 ? parts[0].trim() : `场景 ${newScenes.length + 1}`;
+          const old = pipelineState.scenes.find(s => s.name === name);
+          newScenes.push({ id: old?.id || pipeNewId('pscene'), name, prompt: parts.length > 1 ? parts.slice(1).join('：').trim() : cleaned, img: old?.img || '', confirmed: !!(old && old.img && old.confirmed) });
+        } else if (/^【?(镜头|分镜)\d*】|^Shot\s*\d*[:：]/i.test(line)) {
+          rawShots.push(line.replace(/^【?(镜头|分镜)\d*】?[:：]?|^Shot\s*\d*[:：]?/i, '').trim());
+        }
+      });
+      if (!rawShots.length) return false;
+      if (newChars.length) pipelineState.characters = newChars;
+      if (newScenes.length) pipelineState.scenes = newScenes;
+      pipelineState.shots = rawShots.map((body, i) => {
+        let camera = 'static', text = body;
+        const meta = body.match(/^\(([^)]+)\)\s*(.*)$/);
+        if (meta) { camera = meta[1].split('|')[1]?.trim() || 'static'; text = meta[2].trim(); }
+        const q = text.match(/[“"「]([^”"」]+)[”"」]/);
+        const dialogue = q ? q[1].trim() : '';
+        // 只用「名字有出现在这一行」来判断出场角色（看得见的简单规则，不是 AI）
+        const nums = [];
+        pipelineState.characters.forEach((c, ci) => { if (c.name && text.includes(c.name.split('·').pop())) nums.push(ci + 1); });
+        return normalizePipelineShot({ chars: nums, camera, prompt: text.replace(/[“"「][^”"」]+[”"」]/g, '').trim(), dialogue, speaker: dialogue && nums.length ? nums[0] : 0 }, i);
+      });
+      pipelineState.film = null;
+      return true;
+    }
+
     async function parseScriptIntoPipelineCards(shouldScroll = false) {
       const rawText = (document.getElementById('pipe-raw-script')?.value || '').trim();
       if (!rawText) {
         alert('请先在输入框贴入你的故事脚本或分镜描述！');
         return;
       }
-
       const llmKey = (document.getElementById('pipe-llm-api-key')?.value || '').trim();
       const fbEl = document.getElementById('pipe-parse-feedback');
       const btn = document.getElementById('btn-pipe-parse-script');
-
-      if (shouldScroll) {
-        try {
-          if (btn) { btn.disabled = true; btn.textContent = '🤖 正在呼叫云端真 AI 导演拆解剧本...'; }
-          if (fbEl) {
-            fbEl.textContent = '⏳ 正在让云端真 AI 大脑阅读整篇剧本、编写角色三视图英文 Prompt 与分镜...（约需 8~15 秒）';
-            fbEl.classList.remove('hidden');
-          }
-          const aiData = await callRealLlmForScriptBreakdown(rawText, llmKey);
-          if (Array.isArray(aiData.characters) && aiData.characters.length > 0) {
-            pipelineState.characters = aiData.characters.map((c, i) => ({
-              id: 'pchar_' + Date.now() + '_' + i,
-              name: c.name || `角色 ${i + 1}`,
-              prompt: c.prompt || '',
-              img: '',
-              confirmed: false
-            }));
-          }
-          if (Array.isArray(aiData.scenes) && aiData.scenes.length > 0) {
-            pipelineState.scenes = aiData.scenes.map((s, i) => ({
-              id: 'pscene_' + Date.now() + '_' + i,
-              name: s.name || `主场景 ${i + 1}`,
-              prompt: s.prompt || '',
-              img: '',
-              confirmed: false
-            }));
-          }
-          if (Array.isArray(aiData.shots) && aiData.shots.length > 0) {
-            pipelineState.shots = aiData.shots.map((sh, i) => ({
-              id: 'pshot_' + Date.now() + '_' + i,
-              time: sh.time || `${i * 5}-${(i + 1) * 5}秒`,
-              camera: sh.camera || '缓慢推镜 (Dolly In)',
-              speaker: sh.speaker || '<Subject 1>',
-              prompt: sh.prompt || '',
-              dialogue: sh.dialogue || '',
-              img: '',
-              confirmed: false
-            }));
-          }
+      const showFb = (txt, isWarn) => {
+        if (!fbEl) return;
+        fbEl.textContent = txt;
+        fbEl.className = isWarn
+          ? 'text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg'
+          : 'text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg';
+      };
+      try {
+        if (btn) { btn.disabled = true; btn.textContent = '🤖 AI 正在读剧本...'; }
+        showFb('⏳ AI 正在读整篇剧本，分出角色、场景和每一镜（约 10~30 秒）...');
+        const aiData = await callRealLlmForScriptBreakdown(rawText, llmKey);
+        applyStoryboardData(aiData);
+        renderAllPipelineCards();
+        showFb(`🤖 AI 拆好了：${pipelineState.characters.length} 个角色、${pipelineState.scenes.length} 个场景、${pipelineState.shots.length} 个镜头。请检查每一镜的出场角色。`);
+      } catch (err) {
+        const reason = (err && err.message) ? err.message : String(err);
+        if (parseExplicitStoryboardFormat(rawText)) {
           renderAllPipelineCards();
-          if (fbEl) {
-            fbEl.textContent = `🤖 云端真 AI 拆解完成！已为你编写 ${pipelineState.characters.length} 个角色英文设定、${pipelineState.scenes.length} 个场景、${pipelineState.shots.length} 个分镜！`;
-            fbEl.classList.remove('hidden');
-          }
-          const charGrid = document.getElementById('pipe-characters-grid');
-          if (charGrid) charGrid.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          return;
-        } catch (err) {
-          alert(`云端真 AI 拆解暂时繁忙（已退回本地格式切分）：${err.message || err}`);
-        } finally {
-          if (btn) { btn.disabled = false; onLlmKeyInput(llmKey); }
-        }
-      }
-
-      const lines = rawText.split(/\n+/).map(l => l.trim()).filter(Boolean);
-      const newChars = [];
-      const newScenes = [];
-      const newShots = [];
-
-      // 1. 先检查是否是标准【角色1】/【场景】/【镜头1】格式
-      lines.forEach((line) => {
-        if (/^【?角色\d*】?|^Character\s*\d*/i.test(line)) {
-          const cleaned = line.replace(/^【?角色\d*】?[:：]?|^Character\s*\d*[:：]?/i, '').trim();
-          const parts = cleaned.split(/[:：]/);
-          const name = parts.length > 1 ? parts[0].trim() : `角色 ${newChars.length + 1}`;
-          const desc = parts.length > 1 ? parts.slice(1).join('：').trim() : cleaned;
-          const existing = pipelineState.characters.find(c => c.name === name);
-          newChars.push({
-            id: 'pchar_' + Date.now() + '_' + newChars.length,
-            name,
-            prompt: desc,
-            img: existing ? existing.img : '',
-            confirmed: (existing && existing.img) ? existing.confirmed : false
-          });
-        } else if (/^【?场景\d*】?|^Scene\s*\d*/i.test(line)) {
-          const cleaned = line.replace(/^【?场景\d*】?[:：]?|^Scene\s*\d*[:：]?/i, '').trim();
-          const parts = cleaned.split(/[:：]/);
-          const name = parts.length > 1 ? parts[0].trim() : `主场景 ${newScenes.length + 1}`;
-          const desc = parts.length > 1 ? parts.slice(1).join('：').trim() : cleaned;
-          const existing = pipelineState.scenes.find(s => s.name === name);
-          newScenes.push({
-            id: 'pscene_' + Date.now() + '_' + newScenes.length,
-            name,
-            prompt: desc,
-            img: existing ? existing.img : '',
-            confirmed: (existing && existing.img) ? existing.confirmed : false
-          });
-        } else if (/^【?(镜头|分镜)\d*】?|^Shot\s*\d*/i.test(line)) {
-          const cleaned = line.replace(/^【?(镜头|分镜)\d*】?[:：]?|^Shot\s*\d*[:：]?/i, '').trim();
-          const metaMatch = cleaned.match(/^\(([^)]+)\)\s*(.*)$/);
-          let timeStr = `${newShots.length * 3}-${(newShots.length + 1) * 3}秒`;
-          let camStr = '缓慢推镜 (Dolly In)';
-          let bodyStr = cleaned;
-          if (metaMatch) {
-            const metaParts = metaMatch[1].split('|').map(s => s.trim());
-            if (metaParts[0]) timeStr = metaParts[0];
-            if (metaParts[1]) camStr = metaParts[1];
-            bodyStr = metaMatch[2].trim();
-          }
-          const quoteMatch = bodyStr.match(/[“"「]([^”"」]+)[”"」]/);
-          const dialogue = quoteMatch ? quoteMatch[1].trim() : '';
-          const visualDesc = bodyStr.replace(/[，,]?\s*(开口说|冷笑回应|说|喊道|回答)?[:：]?[“"「][^”"」]+[”"」]/g, '').trim() || bodyStr;
-          const existing = pipelineState.shots[newShots.length];
-          newShots.push({
-            id: 'pshot_' + Date.now() + '_' + newShots.length,
-            time: timeStr,
-            camera: camStr,
-            speaker: `<Subject ${(newShots.length % Math.max(1, newChars.length)) + 1}>`,
-            prompt: visualDesc,
-            dialogue,
-            img: (existing && existing.prompt === visualDesc) ? existing.img : '',
-            confirmed: (existing && existing.prompt === visualDesc && existing.img) ? existing.confirmed : false
-          });
-        }
-      });
-
-      // 2. 智能识别 Markdown 剧本格式（支持 ### 【0:00-0:15】第一幕、【画面】、*角色：* 台词、**角色：台词** 等）
-      if (newChars.length === 0 && newScenes.length === 0 && newShots.length === 0) {
-        function normalizeSpeakerName(rawName) {
-          const clean = rawName.replace(/^[*#\-\s]+|[*#\-\s]+$/g, '').trim();
-          const low = clean.toLowerCase();
-          if (clean.includes('国王')) return '明星国王';
-          if (clean.includes('小粉胖')) return '小粉胖';
-          if (low.includes('mahathir')) return 'Mahathir 面试官';
-          if (low.includes('najib')) return 'Najib 面试官';
-          if (low.includes('anwar')) return 'Anwar 面试官';
-          if (low.includes('tunku')) return 'Tunku Abdul Rahman 面试官';
-          return clean;
-        }
-
-        function buildCharacterPrompt(charName, scriptContext) {
-          const low = charName.toLowerCase();
-          if (charName === '明星国王' || charName.includes('国王')) {
-            return 'Pixar 3D character design sheet, handsome charismatic young king wearing an oversized sparkling golden royal crown and red velvet royal cape, pushing a miniature colorful toy castle, expressive comedic acting, three views';
-          }
-          if (charName === '小粉胖') {
-            return 'Pixar 3D character design sheet, adorable ultra-chubby short round-cheeked pink mascot boy ("小粉胖") wearing oversized round glasses and a bright pink hoodie, energetic sassy teacher pose, three views';
-          }
-          if (low.includes('mahathir')) {
-            return 'Pixar 3D stylized caricature portrait of elder Malaysian statesman interviewer wearing rimless glasses and bush-jacket suit seated behind an official interview panel desk with microphone';
-          }
-          if (low.includes('najib')) {
-            return 'Pixar 3D stylized caricature portrait of Malaysian VIP interviewer in navy suit, red tie, black songkok, and glasses seated behind an interview panel desk';
-          }
-          if (low.includes('anwar')) {
-            return 'Pixar 3D stylized caricature portrait of energetic Malaysian leader interviewer in Baju Melayu and songkok gesturing with a microphone at the interview panel desk';
-          }
-          if (low.includes('tunku')) {
-            return 'Pixar 3D stylized historical portrait of Tunku Abdul Rahman interviewer wearing black songkok, round glasses, and classic suit at the grand interview panel desk';
-          }
-          return `3D character design sheet of ${charName}, expressive facial features, distinctive outfit matching "${scriptContext.slice(0, 50)}", three views`;
-        }
-
-        const charMap = new Map();
-        const acts = [];
-        let currentAct = null;
-        let scriptTitle = lines[0]?.replace(/^[#*\s]+/, '') || '短剧剧本';
-
-        lines.forEach((line) => {
-          // 识别各种幕/场标题：### 【0:00–0:15】第一幕 / Scene 1 / Babak 1 / [0:00-0:15]
-          const actMatch = line.match(/^(?:#+\s*)?(?:[【\[]([^】\]]+)[】\]])?\s*((?:第[一二三四五六七八九十\d]+[幕场集章节镜头]|Scene\s*\d+|Babak\s*\d+|Act\s*\d+).*)$/i)
-            || line.match(/^(?:#+\s*)?[【\[](\d+:\d+\s*[-–~至]\s*\d+:\d+)[】\]]\s*(.*)$/);
-          if (actMatch) {
-            currentAct = {
-              time: (actMatch[1] || `${acts.length * 10}s–${(acts.length + 1) * 10}s`).trim(),
-              title: (actMatch[2] || `镜头 ${acts.length + 1}`).replace(/^[：:\s]+/, '').trim(),
-              visuals: [],
-              dialogues: [],
-              points: []
-            };
-            acts.push(currentAct);
-            return;
-          }
-
-          // 识别【画面】/ (画面：...) / [场景] 描述
-          const visualMatch = line.match(/^[【\[（(](?:画面|场景|镜头|环境|动作|Visual|Scene)[】\]）)][:：]?\s*(.+)$/i);
-          if (visualMatch) {
-            const vText = visualMatch[1].replace(/[）)\]]$/, '').trim();
-            if (newScenes.length === 0) {
-              newScenes.push({
-                id: 'pscene_' + Date.now() + '_1',
-                name: vText.includes('面试大厅') ? '主权国家面试大厅' : vText.slice(0, 16),
-                prompt: `Cinematic 3D environment: ${vText}, warm dramatic stage lighting, detailed props`,
-                img: '',
-                confirmed: false
-              });
-            }
-            if (!currentAct) {
-              currentAct = { time: '0:00–0:15', title: '第一幕', visuals: [], dialogues: [], points: [] };
-              acts.push(currentAct);
-            }
-            currentAct.visuals.push(vText);
-            return;
-          }
-
-          // 识别角色对白：
-          // 格式 A：*国王：* 台词 / **小粉胖：台词** / 国王：台词
-          // 格式 B：国王说：“台词” / 小粉胖喊道：“台词”
-          const cleanLine = line.replace(/^\*+|\*+$/g, '').trim();
-          const speakerMatch = line.match(/^(?:\*{1,2})?([^：:*—\-]{1,22}?)\s*[：:]\s*(?:\*{1,2})?\s*(.+)$/)
-            || cleanLine.match(/^([^，,。：“"「]{1,12}?)(?:开口说|大喊|喊道|回答|问道|吐槽|笑着说|说)[:：]?[“"「]([^”"」]+)[”"」]/);
-          if (speakerMatch) {
-            const rawCandidate = speakerMatch[1].replace(/^\*+|\*+$/g, '').trim();
-            const spokenText = speakerMatch[2].replace(/^\*+|\*+$/g, '').trim();
-            const isKnowledgePoint = /^(第[一二三四五六七八九十\d]+|传|现|法|国|管制|人民|边界|法律|记住|总结|注意|画面|场景|镜头|时间)/.test(rawCandidate);
-            if (!isKnowledgePoint && spokenText) {
-              const normName = normalizeSpeakerName(rawCandidate);
-              if (!charMap.has(normName)) {
-                charMap.set(normName, {
-                  id: 'pchar_' + Date.now() + '_' + (charMap.size + 1),
-                  name: normName,
-                  prompt: buildCharacterPrompt(normName, scriptTitle),
-                  img: '',
-                  confirmed: false
-                });
-              }
-              if (!currentAct) {
-                currentAct = { time: '0:00–0:15', title: '第一幕', visuals: [], dialogues: [], points: [] };
-                acts.push(currentAct);
-              }
-              currentAct.dialogues.push({ speaker: normName, text: spokenText });
-              return;
-            }
-          }
-
-          // 其余知识点口诀或旁白归入当前幕
-          if (currentAct && cleanLine) {
-            currentAct.points.push(cleanLine.replace(/\*/g, ''));
-          }
-        });
-
-        charMap.forEach((ch) => {
-          const existing = pipelineState.characters.find(c => c.name === ch.name);
-          if (existing && existing.img) {
-            ch.img = existing.img;
-            ch.confirmed = existing.confirmed;
-          }
-          newChars.push(ch);
-        });
-
-        if (newChars.length === 0) {
-          newChars.push({
-            id: 'pchar_' + Date.now() + '_1',
-            name: '主角 1',
-            prompt: 'Main protagonist from script: ' + scriptTitle.slice(0, 80),
-            img: '',
-            confirmed: false
-          });
-        }
-
-        if (newScenes.length === 0) {
-          newScenes.push({
-            id: 'pscene_' + Date.now() + '_1',
-            name: scriptTitle.slice(0, 18) || '核心故事场景',
-            prompt: `Grand 3D animated stage environment for "${scriptTitle.slice(0, 80)}", warm cinematic lighting`,
-            img: '',
-            confirmed: false
-          });
-        }
-
-        const charIndexMap = new Map();
-        newChars.forEach((c, idx) => charIndexMap.set(c.name, idx + 1));
-
-        const camCycle = [
-          '缓慢推镜 (Dolly In)',
-          '向右摇镜 (Pan Right)',
-          '戏剧性变焦推进 (Zoom In)',
-          '环绕运镜 (Orbit)',
-          '固定机位特写 (Static Shot)',
-          '缓慢拉远 (Dolly Out)'
-        ];
-
-        if (acts.length > 0) {
-          acts.forEach((act, aIdx) => {
-            // 如果一幕里对白很多（超过 4 句），自动拆成 上/下 两个分镜镜头，保证每个镜头台词清晰不拥挤
-            const dlgs = act.dialogues;
-            const chunks = dlgs.length > 4
-              ? [dlgs.slice(0, Math.ceil(dlgs.length / 2)), dlgs.slice(Math.ceil(dlgs.length / 2))]
-              : [dlgs];
-
-            chunks.forEach((chunk, cIdx) => {
-              const speakersInChunk = [...new Set(chunk.map(d => d.speaker))];
-              const primarySpeaker = speakersInChunk[0] || newChars[0].name;
-              const primarySubIdx = charIndexMap.get(primarySpeaker) || 1;
-              const castTags = speakersInChunk.map(sp => `<Subject ${charIndexMap.get(sp) || 1}> (${sp})`).join(' and ');
-              const visualContext = (cIdx === 0 && act.visuals.length > 0)
-                ? act.visuals.join('；')
-                : `${act.title}${chunks.length > 1 ? `（镜头 ${cIdx + 1}）` : ''}：${castTags || `<Subject ${primarySubIdx}>`} 正在生动演绎对话互动`;
-              const pointsText = (cIdx === chunks.length - 1 && act.points.length > 0)
-                ? ' ' + act.points.slice(0, 4).join(' ')
-                : '';
-              const combinedDialogue = (
-                chunk.map(d => `${d.speaker}：“${d.text}”`).join(' ') + pointsText
-              ).trim();
-
-              const shotIdx = newShots.length;
-              newShots.push({
-                id: 'pshot_' + Date.now() + '_' + shotIdx,
-                time: chunks.length > 1 ? `${act.time} (${cIdx + 1})` : act.time,
-                camera: camCycle[shotIdx % camCycle.length],
-                speaker: `<Subject ${primarySubIdx}> (${primarySpeaker})`,
-                prompt: `【${act.title}】${visualContext}. Featured characters: ${castTags || `<Subject ${primarySubIdx}>`}.`,
-                dialogue: combinedDialogue || act.points.join(' '),
-                img: '',
-                confirmed: false
-              });
-            });
-          });
+          showFb(`⚠️ AI 这次没有回应（${reason.slice(0, 80)}）。已按你写的【角色】【场景】【镜头】格式切开——这一步没有用 AI，请自己检查每一镜。`, true);
         } else {
-          lines.slice(0, 6).forEach((l, idx) => {
-            const quoteMatch = l.match(/[“"「]([^”"」]+)[”"」]/);
-            newShots.push({
-              id: 'pshot_' + Date.now() + '_' + idx,
-              time: `${idx * 3}-${(idx + 1) * 3}秒`,
-              camera: camCycle[idx % camCycle.length],
-              speaker: '<Subject 1>',
-              prompt: l.replace(/[“"「][^”"」]+[”"」]/g, '').trim() || l,
-              dialogue: quoteMatch ? quoteMatch[1] : l,
-              img: '',
-              confirmed: false
-            });
-          });
+          showFb(`❌ AI 这次拆不了（${reason.slice(0, 80)}）。卡片没有改动。请 1 分钟后再按一次，或在上面填你自己的 Gemini / OpenAI Key。`, true);
+          return;
         }
-      }
-
-      if (newChars.length > 0) pipelineState.characters = newChars;
-      if (newScenes.length > 0) pipelineState.scenes = newScenes;
-      if (newShots.length > 0) pipelineState.shots = newShots;
-
-      renderAllPipelineCards();
-
-      const fbEl2 = document.getElementById('pipe-parse-feedback');
-      if (fbEl2) {
-        fbEl2.textContent = `📋 基础格式切分完成（未接文字 AI，仅按冒号/幕号提取了 ${pipelineState.characters.length} 个角色、${pipelineState.scenes.length} 个场景、${pipelineState.shots.length} 个分镜；建议检查下方英文 Prompt 或填入上方 AI Key）`;
-        fbEl2.classList.remove('hidden');
+      } finally {
+        if (btn) { btn.disabled = false; onLlmKeyInput(llmKey); }
       }
       if (shouldScroll) {
         const charGrid = document.getElementById('pipe-characters-grid');
@@ -5973,175 +5787,137 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       }
     }
 
+    // ---------- 分镜板：画卡片 ----------
+    function pipeImgBox(item, collection, idx, emptyText, loadingText) {
+      return `
+          <div class="relative rounded-lg overflow-hidden bg-slate-900 border border-slate-200 aspect-video flex items-center justify-center">
+            ${item.img ? `<img src="${item.img}" class="w-full h-full object-contain bg-slate-100" />`
+              : `<span class="text-xs text-slate-400 p-4 text-center">${emptyText}</span>`}
+            <div id="pipe-loading-${collection}-${idx}" class="hidden absolute inset-0 bg-slate-950/80 flex-col items-center justify-center text-white text-xs font-bold gap-1.5">
+              <div class="w-6 h-6 rounded-full border-2 border-[#FC0C97] border-t-transparent animate-spin"></div>
+              <span>${loadingText}</span>
+            </div>
+          </div>`;
+    }
+
     function renderAllPipelineCards() {
       const charGrid = document.getElementById('pipe-characters-grid');
       const sceneGrid = document.getElementById('pipe-scenes-grid');
       const shotGrid = document.getElementById('pipe-shots-grid');
       if (!charGrid || !sceneGrid || !shotGrid) return;
+      const okBox = (it) => it.confirmed && it.img ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200 bg-slate-50/60';
+      const confirmBtn = (col, it, idx) => `<button onclick="togglePipelineItemConfirm('${col}', ${idx})" class="px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${it.confirmed && it.img ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600 hover:bg-emerald-100'}">${it.confirmed && it.img ? '✅ 已确认' : '⭕ 点此确认'}</button>`;
 
-      // Render Characters
       charGrid.innerHTML = pipelineState.characters.map((c, idx) => `
-        <div class="rounded-xl border ${c.confirmed && c.img ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200 bg-slate-50/60'} p-3.5 flex flex-col gap-2.5">
+        <div class="rounded-xl border ${okBox(c)} p-3.5 flex flex-col gap-2.5">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded bg-[#FC0C97] text-white text-[10px] font-extrabold">&lt;Subject ${idx + 1}&gt;</span>
-              <input type="text" value="${c.name}" oninput="updatePipelineItemField('characters', ${idx}, 'name', this.value)" class="text-xs font-extrabold text-slate-900 bg-transparent border-b border-transparent focus:border-[#FC0C97] focus:outline-none w-28" />
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="px-2 py-0.5 rounded bg-[#FC0C97] text-white text-[10px] font-extrabold shrink-0">角色 ${idx + 1}</span>
+              <input type="text" value="${pipeEsc(c.name)}" oninput="updatePipelineItemField('characters', ${idx}, 'name', this.value)" class="text-xs font-extrabold text-slate-900 bg-transparent border-b border-transparent focus:border-[#FC0C97] focus:outline-none min-w-0 w-32" />
             </div>
             <div class="flex items-center gap-1">
-              <button onclick="togglePipelineItemConfirm('characters', ${idx})" class="px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${c.confirmed && c.img ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600 hover:bg-emerald-100'}">
-                ${c.confirmed && c.img ? '✅ 已确认' : '⭕ 点此确认'}
-              </button>
-              ${pipelineState.characters.length > 1 ? `<button onclick="removePipelineItem('characters', ${idx})" class="text-slate-400 hover:text-rose-500 text-xs px-1 cursor-pointer">✕</button>` : ''}
+              ${confirmBtn('characters', c, idx)}
+              <button onclick="removePipelineItem('characters', ${idx})" class="text-slate-400 hover:text-rose-500 text-xs px-1 cursor-pointer" title="删除">✕</button>
             </div>
           </div>
-
-          <!-- Image Preview Box -->
-          <div class="relative rounded-lg overflow-hidden bg-slate-900 border border-slate-200 aspect-video flex items-center justify-center group">
-            ${c.img
-              ? `<img src="${c.img}" class="w-full h-full object-cover" />`
-              : `<div class="flex flex-col items-center justify-center text-slate-400 p-4 text-center gap-1">
-                   
-                   <span class="text-xs">尚未生成角色图</span>
-                 </div>`
-            }
-            <div id="pipe-loading-characters-${idx}" class="hidden absolute inset-0 bg-slate-950/80 flex-col items-center justify-center text-white text-xs font-bold gap-1.5">
-              <div class="w-6 h-6 rounded-full border-2 border-[#FC0C97] border-t-transparent animate-spin"></div>
-              <span>正在生成角色图...</span>
-            </div>
-          </div>
-
-          <textarea rows="2" oninput="updatePipelineItemField('characters', ${idx}, 'prompt', this.value)" class="saas-input w-full rounded-lg border border-slate-200 p-2 text-[11px] text-slate-700 bg-white leading-snug" placeholder="角色外观与服装描述...">${c.prompt}</textarea>
-
+          ${pipeImgBox(c, 'characters', idx, '还没有三视图（正面 · 侧面 · 背面）', '正在画三视图...')}
+          <textarea rows="3" oninput="updatePipelineItemField('characters', ${idx}, 'prompt', this.value)" class="saas-input w-full rounded-lg border border-slate-200 p-2 text-[11px] text-slate-700 bg-white leading-snug" placeholder="样子和衣服（英文最好）">${pipeEsc(c.prompt)}</textarea>
+          <input type="text" value="${pipeEsc(c.voice || '')}" oninput="updatePipelineItemField('characters', ${idx}, 'voice', this.value)" class="saas-input w-full rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] text-slate-700 bg-white" placeholder="声音，例如：deep calm middle-aged male voice" />
           <div class="flex items-center gap-1.5">
-            <button onclick="generateSinglePipelineImage('characters', ${idx})" class="flex-1 py-1.5 px-2.5 rounded-lg bg-[#FC0C97] hover:bg-[#e00985] text-white text-[11px] font-bold cursor-pointer">
-              🎨 ${c.img ? '重画此角色' : '云端生成此图'}
-            </button>
-            <label class="py-1.5 px-2.5 rounded-lg border border-slate-200 bg-white hover:border-[#FC0C97] text-slate-700 text-[11px] font-semibold cursor-pointer">
-              📁 换图
+            <button onclick="generateSinglePipelineImage('characters', ${idx})" class="flex-1 py-1.5 px-2.5 rounded-lg bg-[#FC0C97] hover:bg-[#e00985] text-white text-[11px] font-bold cursor-pointer">🎨 ${c.img ? '重画三视图' : '画三视图'}</button>
+            <label class="py-1.5 px-2.5 rounded-lg border border-slate-200 bg-white hover:border-[#FC0C97] text-slate-700 text-[11px] font-semibold cursor-pointer">📁 换图
               <input type="file" accept="image/*" class="hidden" onchange="uploadPipelineItemImage(event, 'characters', ${idx})" />
             </label>
           </div>
-        </div>
-      `).join('');
+        </div>`).join('');
 
-      // Render Scenes
       sceneGrid.innerHTML = pipelineState.scenes.map((sc, idx) => `
-        <div class="rounded-xl border ${sc.confirmed && sc.img ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200 bg-slate-50/60'} p-3.5 flex flex-col gap-2.5">
+        <div class="rounded-xl border ${okBox(sc)} p-3.5 flex flex-col gap-2.5">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-extrabold">Scene Lock</span>
-              <input type="text" value="${sc.name}" oninput="updatePipelineItemField('scenes', ${idx}, 'name', this.value)" class="text-xs font-extrabold text-slate-900 bg-transparent border-b border-transparent focus:border-[#FC0C97] focus:outline-none w-44" />
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-extrabold shrink-0">场景 ${idx + 1}</span>
+              <input type="text" value="${pipeEsc(sc.name)}" oninput="updatePipelineItemField('scenes', ${idx}, 'name', this.value)" class="text-xs font-extrabold text-slate-900 bg-transparent border-b border-transparent focus:border-[#FC0C97] focus:outline-none min-w-0 w-44" />
             </div>
-            <button onclick="togglePipelineItemConfirm('scenes', ${idx})" class="px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${sc.confirmed && sc.img ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600 hover:bg-emerald-100'}">
-              ${sc.confirmed && sc.img ? '✅ 已确认' : '⭕ 点此确认'}
-            </button>
-          </div>
-
-          <div class="relative rounded-lg overflow-hidden bg-slate-900 border border-slate-200 aspect-video flex items-center justify-center">
-            ${sc.img
-              ? `<img src="${sc.img}" class="w-full h-full object-cover" />`
-              : `<div class="flex flex-col items-center justify-center text-slate-400 p-4 text-center gap-1">
-                   
-                   <span class="text-xs">尚未生成场景图</span>
-                 </div>`
-            }
-            <div id="pipe-loading-scenes-${idx}" class="hidden absolute inset-0 bg-slate-950/80 flex-col items-center justify-center text-white text-xs font-bold gap-1.5">
-              <div class="w-6 h-6 rounded-full border-2 border-[#FC0C97] border-t-transparent animate-spin"></div>
-              <span>正在生成场景空镜图...</span>
+            <div class="flex items-center gap-1">
+              ${confirmBtn('scenes', sc, idx)}
+              ${pipelineState.scenes.length > 1 ? `<button onclick="removePipelineItem('scenes', ${idx})" class="text-slate-400 hover:text-rose-500 text-xs px-1 cursor-pointer" title="删除">✕</button>` : ''}
             </div>
           </div>
-
-          <textarea rows="2" oninput="updatePipelineItemField('scenes', ${idx}, 'prompt', this.value)" class="saas-input w-full rounded-lg border border-slate-200 p-2 text-[11px] text-slate-700 bg-white leading-snug" placeholder="场景环境与灯光描述...">${sc.prompt}</textarea>
-
+          ${pipeImgBox(sc, 'scenes', idx, '还没有场景图（空景，没有人）', '正在画场景...')}
+          <textarea rows="2" oninput="updatePipelineItemField('scenes', ${idx}, 'prompt', this.value)" class="saas-input w-full rounded-lg border border-slate-200 p-2 text-[11px] text-slate-700 bg-white leading-snug" placeholder="地方、灯光、时间（英文最好）">${pipeEsc(sc.prompt)}</textarea>
           <div class="flex items-center gap-1.5">
-            <button onclick="generateSinglePipelineImage('scenes', ${idx})" class="flex-1 py-1.5 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer">
-              🎨 ${sc.img ? '重画场景图' : '云端生成场景图'}
-            </button>
-            <label class="py-1.5 px-2.5 rounded-lg border border-slate-200 bg-white hover:border-[#FC0C97] text-slate-700 text-[11px] font-semibold cursor-pointer">
-              📁 换图
+            <button onclick="generateSinglePipelineImage('scenes', ${idx})" class="flex-1 py-1.5 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer">🎨 ${sc.img ? '重画场景' : '画场景'}</button>
+            <label class="py-1.5 px-2.5 rounded-lg border border-slate-200 bg-white hover:border-[#FC0C97] text-slate-700 text-[11px] font-semibold cursor-pointer">📁 换图
               <input type="file" accept="image/*" class="hidden" onchange="uploadPipelineItemImage(event, 'scenes', ${idx})" />
             </label>
           </div>
-        </div>
-      `).join('');
+        </div>`).join('');
 
-      // Render Storyboard Shots
-      const camOptions = [
-        '缓慢推镜 (Dolly In)',
-        '缓慢拉远 (Dolly Out)',
-        '向左摇镜 (Pan Left)',
-        '向右摇镜 (Pan Right)',
-        '环绕运镜 (Orbit)',
-        '戏剧性变焦推进 (Zoom In)',
-        '固定机位特写 (Static Shot)'
-      ];
-      shotGrid.innerHTML = pipelineState.shots.map((sh, idx) => `
-        <div class="rounded-xl border ${sh.confirmed && sh.img ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200 bg-slate-50/60'} p-3.5 flex flex-col gap-2.5">
+      shotGrid.innerHTML = pipelineState.shots.map((sh, idx) => {
+        const chips = pipelineState.characters.map(c => {
+          const on = sh.charIds.includes(c.id);
+          return `<button onclick="togglePipelineShotChar(${idx}, '${c.id}')" class="px-2 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer ${on ? 'bg-[#FC0C97] border-[#FC0C97] text-white' : 'bg-white border-slate-200 text-slate-500 hover:border-[#FC0C97]'}">${on ? '✓ ' : '+ '}${pipeEsc(c.name)}</button>`;
+        }).join('');
+        const speakers = sh.charIds.map(id => pipelineState.characters.find(c => c.id === id)).filter(Boolean);
+        return `
+        <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 flex flex-col gap-2.5">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-extrabold">Shot ${idx + 1} · &lt;Picture ${idx + 1}&gt;</span>
-              <input type="text" value="${sh.time}" oninput="updatePipelineItemField('shots', ${idx}, 'time', this.value)" class="text-[11px] font-bold text-[#FC0C97] bg-white border border-slate-200 rounded px-1.5 py-0.5 w-16 text-center" />
-            </div>
+            <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-extrabold">镜头 ${idx + 1}</span>
             <div class="flex items-center gap-1">
-              <button onclick="togglePipelineItemConfirm('shots', ${idx})" class="px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${sh.confirmed && sh.img ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600 hover:bg-emerald-100'}">
-                ${sh.confirmed && sh.img ? '✅ 已确认' : '⭕ 点此确认'}
-              </button>
-              ${pipelineState.shots.length > 1 ? `<button onclick="removePipelineItem('shots', ${idx})" class="text-slate-400 hover:text-rose-500 text-xs px-1 cursor-pointer">✕</button>` : ''}
+              <select onchange="updatePipelineShotField(${idx}, 'dur', parseInt(this.value, 10))" class="saas-input rounded-md border border-slate-200 px-1.5 py-0.5 text-[11px] font-bold text-[#FC0C97] bg-white">
+                <option value="5" ${sh.dur === 5 ? 'selected' : ''}>5 秒</option>
+                <option value="10" ${sh.dur === 10 ? 'selected' : ''}>10 秒</option>
+              </select>
+              ${pipelineState.shots.length > 1 ? `<button onclick="removePipelineItem('shots', ${idx})" class="text-slate-400 hover:text-rose-500 text-xs px-1 cursor-pointer" title="删除">✕</button>` : ''}
             </div>
           </div>
 
-          <!-- Shot Keyframe Image -->
-          <div class="relative rounded-lg overflow-hidden bg-slate-900 border border-slate-200 aspect-video flex items-center justify-center">
-            ${sh.img
-              ? `<img src="${sh.img}" class="w-full h-full object-cover" />`
-              : `<div class="flex flex-col items-center justify-center text-slate-400 p-4 text-center gap-1">
-                   
-                   <span class="text-xs">尚未生成镜头 ${idx + 1}</span>
-                 </div>`
-            }
-            <div id="pipe-loading-shots-${idx}" class="hidden absolute inset-0 bg-slate-950/80 flex-col items-center justify-center text-white text-xs font-bold gap-1.5">
-              <div class="w-6 h-6 rounded-full border-2 border-[#FC0C97] border-t-transparent animate-spin"></div>
-              <span>正在生成镜头 ${idx + 1} 关键帧...</span>
-            </div>
+          <div>
+            <span class="text-[11px] text-slate-500 block mb-1">出场角色（点一下加入 / 拿掉）</span>
+            <div class="flex flex-wrap gap-1">${chips || '<span class="text-[11px] text-slate-400">先在上面加角色</span>'}</div>
           </div>
 
-          <!-- Camera Motion Selector -->
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs text-slate-500 shrink-0">运镜</span>
-            <select onchange="updatePipelineItemField('shots', ${idx}, 'camera', this.value)" class="saas-input flex-1 rounded-md border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-800 bg-white">
-              ${camOptions.map(opt => `<option value="${opt}" ${sh.camera === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+          <div class="grid grid-cols-2 gap-1.5">
+            <select onchange="updatePipelineShotField(${idx}, 'sceneId', this.value)" class="saas-input rounded-md border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-800 bg-white">
+              ${pipelineState.scenes.map(s => `<option value="${s.id}" ${sh.sceneId === s.id ? 'selected' : ''}>📍 ${pipeEsc(s.name)}</option>`).join('')}
+            </select>
+            <select onchange="updatePipelineShotField(${idx}, 'camera', this.value)" class="saas-input rounded-md border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-800 bg-white">
+              ${PIPE_CAMERAS.map(c => `<option value="${c.label}" ${sh.camera === c.label ? 'selected' : ''}>🎥 ${c.label}</option>`).join('')}
             </select>
           </div>
 
-          <!-- Shot Visual Prompt -->
           <div>
-            <label class="text-xs text-slate-500 block mb-1">画面与动作</label>
-            <textarea rows="2" oninput="updatePipelineItemField('shots', ${idx}, 'prompt', this.value)" class="saas-input w-full rounded-lg border border-slate-200 p-2 text-[11px] text-slate-700 bg-white leading-snug">${sh.prompt}</textarea>
+            <label class="text-[11px] text-slate-500 block mb-1">画面与动作（英文；&lt;Subject 1&gt; = 角色 1）</label>
+            <textarea rows="3" oninput="updatePipelineShotField(${idx}, 'prompt', this.value, true)" class="saas-input w-full rounded-lg border border-slate-200 p-2 text-[11px] text-slate-700 bg-white leading-snug">${pipeEsc(sh.prompt)}</textarea>
           </div>
 
-          <!-- Spoken Dialogue (Mandarin / Bahasa Melayu / Manglish) -->
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="text-xs text-slate-500">台词 (大马华语 / Bahasa Melayu)</label>
-              <button onclick="previewPipelineShotMalaysianVoice(${idx})" class="text-[11px] font-semibold text-[#FC0C97] hover:underline cursor-pointer">🇲🇾 试听大马配音</button>
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center gap-1.5">
+              <select onchange="updatePipelineShotField(${idx}, 'speakerId', this.value)" class="saas-input flex-1 rounded-md border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-800 bg-white">
+                <option value="">🔇 没人说话</option>
+                ${speakers.map(c => `<option value="${c.id}" ${sh.speakerId === c.id ? 'selected' : ''}>🗣️ ${pipeEsc(c.name)} 说</option>`).join('')}
+              </select>
+              <select onchange="updatePipelineShotField(${idx}, 'lang', this.value)" class="saas-input rounded-md border border-slate-200 px-1.5 py-1 text-[11px] font-semibold text-slate-800 bg-white">
+                ${PIPE_LANGS.map(l => `<option value="${l.key}" ${sh.lang === l.key ? 'selected' : ''}>${l.label}</option>`).join('')}
+              </select>
             </div>
-            <input type="text" value="${sh.dialogue || ''}" oninput="updatePipelineItemField('shots', ${idx}, 'dialogue', this.value)" placeholder="例如：Janganlah macam ni! / 整条街时间停住了！" class="saas-input w-full rounded-lg border border-pink-200 bg-pink-50/40 px-2.5 py-1.5 text-[11px] font-semibold text-slate-900" />
+            <input type="text" value="${pipeEsc(sh.dialogue)}" oninput="updatePipelineShotField(${idx}, 'dialogue', this.value, true)" placeholder="台词（可以空着）" class="saas-input w-full rounded-lg border border-pink-200 bg-pink-50/40 px-2.5 py-1.5 text-[11px] font-semibold text-slate-900" />
           </div>
 
-          <div class="flex items-center gap-1.5 pt-0.5">
-            <button onclick="generateSinglePipelineImage('shots', ${idx})" class="flex-1 py-1.5 px-2.5 rounded-lg bg-[#FC0C97] hover:bg-[#e00985] text-white text-[11px] font-bold cursor-pointer">
-              🎨 ${sh.img ? '重画此镜头' : '云端生成关键帧'}
-            </button>
-            <label class="py-1.5 px-2.5 rounded-lg border border-slate-200 bg-white hover:border-[#FC0C97] text-slate-700 text-[11px] font-semibold cursor-pointer">
-              📁 换图
+          <div class="flex items-center gap-2 pt-1 border-t border-slate-200/70">
+            ${sh.img ? `<img src="${sh.img}" class="w-14 h-9 object-cover rounded border border-slate-200" />` : ''}
+            <label class="text-[11px] font-semibold text-slate-500 hover:text-[#FC0C97] cursor-pointer">📁 ${sh.img ? '换第一帧' : '自己的第一帧（可不放）'}
               <input type="file" accept="image/*" class="hidden" onchange="uploadPipelineItemImage(event, 'shots', ${idx})" />
             </label>
+            ${sh.img ? `<button onclick="updatePipelineShotField(${idx}, 'img', '')" class="text-[11px] text-slate-400 hover:text-rose-500 cursor-pointer">拿掉</button>` : ''}
+            <button onclick="previewPipelineShotMalaysianVoice(${idx})" class="ml-auto text-[11px] font-semibold text-[#FC0C97] hover:underline cursor-pointer">试听台词</button>
           </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
 
       updatePipelineApprovalBadges();
       compilePipelineMasterPrompt();
+      renderPipelineShotProgress();
     }
 
     function updatePipelineItemField(collection, idx, field, val) {
@@ -6150,11 +5926,35 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       compilePipelineMasterPrompt();
     }
 
+    // 改了镜头内容，旧的那一段视频就作废（要重拍）
+    function updatePipelineShotField(idx, field, val, noRender) {
+      const sh = pipelineState.shots[idx];
+      if (!sh) return;
+      sh[field] = val;
+      if (field === 'dialogue' && !String(val).trim()) sh.speakerId = '';
+      if (sh.video && sh.video.status === 'done') sh.video = { status: 'idle', note: '改过了，要重拍' };
+      pipelineState.film = null;
+      if (noRender) { compilePipelineMasterPrompt(); renderPipelineShotProgress(); }
+      else renderAllPipelineCards();
+    }
+
+    function togglePipelineShotChar(idx, charId) {
+      const sh = pipelineState.shots[idx];
+      if (!sh) return;
+      if (sh.charIds.includes(charId)) {
+        sh.charIds = sh.charIds.filter(id => id !== charId);
+        if (sh.speakerId === charId) sh.speakerId = '';
+      } else {
+        sh.charIds.push(charId);
+      }
+      updatePipelineShotField(idx, 'charIds', sh.charIds);
+    }
+
     function togglePipelineItemConfirm(collection, idx) {
       const item = pipelineState[collection]?.[idx];
       if (!item) return;
       if (!item.img) {
-        alert('这张卡片还没有图片哦！请先点【🎨 云端生成】或【📁 换图】上传一张图。');
+        alert('这张卡还没有图。请先按【🎨 画】或【📁 换图】。');
         return;
       }
       item.confirmed = !item.confirmed;
@@ -6162,43 +5962,42 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
     }
 
     function confirmAllPipelineImages() {
-      ['characters', 'scenes', 'shots'].forEach(col => {
-        pipelineState[col].forEach(item => {
-          if (item.img) item.confirmed = true;
-        });
+      ['characters', 'scenes'].forEach(col => {
+        pipelineState[col].forEach(item => { if (item.img) item.confirmed = true; });
       });
       renderAllPipelineCards();
     }
 
     function addPipelineCharacterCard() {
-      const nextNum = pipelineState.characters.length + 1;
-      pipelineState.characters.push({
-        id: 'pchar_' + Date.now(),
-        name: `新角色 ${nextNum}`,
-        prompt: 'Character portrait and outfit details, three-view character design sheet',
-        img: '',
-        confirmed: false
-      });
+      const n = pipelineState.characters.length + 1;
+      pipelineState.characters.push({ id: pipeNewId('pchar'), name: `新角色 ${n}`, prompt: '', voice: '', img: '', confirmed: false });
       renderAllPipelineCards();
     }
 
     function addPipelineShotCard() {
-      const nextNum = pipelineState.shots.length + 1;
-      pipelineState.shots.push({
-        id: 'pshot_' + Date.now(),
-        time: `${(nextNum - 1) * 3}-${nextNum * 3}秒`,
-        camera: '缓慢推镜 (Dolly In)',
-        speaker: '<Subject 1>',
-        prompt: `Shot ${nextNum} cinematic keyframe of <Subject 1> in the scene`,
-        dialogue: '',
-        img: '',
-        confirmed: false
-      });
+      pipelineState.shots.push(normalizePipelineShot({ chars: pipelineState.characters.length ? [1] : [], camera: 'static', prompt: '<Subject 1> ', dialogue: '' }, pipelineState.shots.length));
       renderAllPipelineCards();
     }
 
     function removePipelineItem(collection, idx) {
+      const removed = pipelineState[collection][idx];
       pipelineState[collection].splice(idx, 1);
+      if (collection === 'characters' && removed) {
+        // 角色号往前移：镜头文字里的 <Subject N> 也跟着改
+        pipelineState.shots.forEach(sh => {
+          sh.charIds = sh.charIds.filter(id => id !== removed.id);
+          if (sh.speakerId === removed.id) sh.speakerId = '';
+          sh.prompt = sh.prompt.replace(/<Subject\s*(\d+)>/gi, (m, n) => {
+            const k = parseInt(n, 10);
+            if (k === idx + 1) return removed.name;
+            return k > idx + 1 ? `<Subject ${k - 1}>` : m;
+          });
+        });
+      }
+      if (collection === 'scenes' && removed) {
+        pipelineState.shots.forEach(sh => { if (sh.sceneId === removed.id) sh.sceneId = pipelineState.scenes[0]?.id || ''; });
+      }
+      pipelineState.film = null;
       renderAllPipelineCards();
     }
 
@@ -6207,6 +6006,10 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
+        if (collection === 'shots') {
+          updatePipelineShotField(idx, 'img', e.target.result);
+          return;
+        }
         pipelineState[collection][idx].img = e.target.result;
         pipelineState[collection][idx].confirmed = true;
         renderAllPipelineCards();
@@ -6215,238 +6018,438 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
     }
 
     function updatePipelineApprovalBadges() {
-      const allItems = [
-        ...pipelineState.characters,
-        ...pipelineState.scenes,
-        ...pipelineState.shots
-      ];
+      const allItems = [...pipelineState.characters, ...pipelineState.scenes];
       const total = allItems.length;
       const confirmedCount = allItems.filter(i => i.img && i.confirmed).length;
       const badge = document.getElementById('pipe-approval-summary-badge');
       if (badge) {
         badge.textContent = `已确认 ${confirmedCount} / ${total} 张`;
-        badge.className = confirmedCount === total
+        badge.className = confirmedCount === total && total > 0
           ? 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-extrabold'
           : 'px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold';
       }
-
-      // Render packed assets strip in Stage 3
       const stripEl = document.getElementById('pipe-packed-assets-strip');
       const countLabel = document.getElementById('pipe-packed-count-label');
-      const readyShots = pipelineState.shots.filter(s => s.img);
       const readyChars = pipelineState.characters.filter(c => c.img);
-      if (countLabel) {
-        countLabel.textContent = `${readyShots.length} 张分镜关键帧 + ${readyChars.length} 张角色锁脸图`;
-      }
+      const readyScenes = pipelineState.scenes.filter(s => s.img);
+      if (countLabel) countLabel.textContent = `${readyChars.length} 张角色图 + ${readyScenes.length} 张场景图`;
       if (stripEl) {
         const cards = [
-          ...readyShots.map((s, i) => ({ tag: `Picture ${i + 1} (镜头${i + 1})`, img: s.img })),
-          ...readyChars.map((c, i) => ({ tag: `Subject ${i + 1} (${c.name})`, img: c.img }))
+          ...readyChars.map(c => ({ tag: `角色 · ${c.name}`, img: c.img })),
+          ...readyScenes.map(s => ({ tag: `场景 · ${s.name}`, img: s.img }))
         ];
-        stripEl.innerHTML = cards.length > 0
+        stripEl.innerHTML = cards.length
           ? cards.map(item => `
               <div class="shrink-0 w-28 rounded-lg overflow-hidden border border-white/15 bg-black/40 flex flex-col">
                 <img src="${item.img}" class="w-full h-14 object-cover" />
-                <span class="text-[10px] text-slate-300 px-1.5 py-0.5 truncate font-semibold">${item.tag}</span>
-              </div>
-            `).join('')
-          : `<span class="text-xs text-slate-500">请先在第 2 步生成或上传图片</span>`;
+                <span class="text-[10px] text-slate-300 px-1.5 py-0.5 truncate font-semibold">${pipeEsc(item.tag)}</span>
+              </div>`).join('')
+          : `<span class="text-xs text-slate-500">请先在第 2 步画好角色和场景</span>`;
       }
+    }
+
+    // ---------- 调用云端（读 NDJSON 进度流）----------
+    function pipeStreamUrl() {
+      let apiUrl = '';
+      try { apiUrl = getActiveModalAccount().apiUrl || ''; } catch (e) {}
+      apiUrl = (document.getElementById('cfg-api-url')?.value || apiUrl || 'https://eekeong--comfy-headless-api.us-east.modal.run/generate').trim();
+      return apiUrl.replace(/\/generate(_stream)?\/?$/, '/generate_stream');
+    }
+    function pipeApiKey() {
+      return (document.getElementById('cfg-api-key')?.value || getStudioKey() || '').trim();
+    }
+    async function pipeCallGpuStream(body, onProgress) {
+      const resp = await fetch(pipeStreamUrl(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ ...body, api_key: pipeApiKey() })
+      });
+      if (!resp.ok) {
+        let msg = await resp.text();
+        try { msg = JSON.parse(msg).detail || msg; } catch (e) {}
+        throw new Error(String(msg || `云端返回 HTTP ${resp.status}`).slice(0, 300));
+      }
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let buffer = '', result = null;
+      const handle = (line) => {
+        line = line.trim();
+        if (!line) return;
+        let evt = null;
+        try { evt = JSON.parse(line.replace(/^data:\s*/, '')); } catch (e) { return; }
+        if (evt.type === 'error') throw new Error(evt.message || evt.error || '云端出错');
+        if (evt.type === 'progress' && onProgress) onProgress(evt);
+        if (evt.type === 'result') result = evt.data || evt;
+      };
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+        lines.forEach(handle);
+      }
+      if (buffer.trim()) handle(buffer);
+      if (!result) throw new Error('云端连接断了，没有收到结果');
+      return result;
     }
 
     async function generateSinglePipelineImage(collection, idx) {
       const item = pipelineState[collection]?.[idx];
-      if (!item) return;
-
+      if (!item || collection === 'shots') return;
       const loadingOverlay = document.getElementById(`pipe-loading-${collection}-${idx}`);
-      if (loadingOverlay) {
-        loadingOverlay.classList.remove('hidden');
-        loadingOverlay.classList.add('flex');
-      }
-
+      if (loadingOverlay) { loadingOverlay.classList.remove('hidden'); loadingOverlay.classList.add('flex'); }
       try {
         const styleTag = PIPELINE_STYLE_TAGS[pipelineState.style] || PIPELINE_STYLE_TAGS.cinective_3d;
-        const sceneContext = pipelineState.scenes[0]?.prompt ? `, environment context: ${pipelineState.scenes[0].prompt}` : '';
-        let fullPrompt = `${styleTag}. ${item.prompt}`;
-        if (collection === 'shots') {
-          // Inject character descriptions into shot keyframe prompt so Flux draws the exact characters!
-          let resolvedShotPrompt = item.prompt;
-          pipelineState.characters.forEach((c, cIdx) => {
-            const subTag = new RegExp(`<Subject\\s*${cIdx + 1}>`, 'gi');
-            resolvedShotPrompt = resolvedShotPrompt.replace(subTag, `(${c.name}: ${c.prompt})`);
-          });
-          fullPrompt = `${styleTag}. Cinematic keyframe still: ${resolvedShotPrompt}${sceneContext}`;
+        const desc = String(item.prompt || '').trim().replace(/[.。\s]+$/, '');
+        let fullPrompt, w, h;
+        if (collection === 'characters') {
+          // 三视图：同一个人，正面 + 侧面 + 背面，全身，灰色背景
+          fullPrompt = `${styleTag}. Character turnaround reference sheet of ONE single character shown three times side by side: front view, side view and back view, full body from head to shoes, standing straight, neutral expression. ${desc}. Plain light grey studio background, even soft lighting, no text, no labels, no extra people.`;
+          w = 1376; h = 768;
+        } else {
+          const isVertical = pipelineState.ratio === '9:16';
+          fullPrompt = `${styleTag}. Empty establishing shot of the location, no people, no characters: ${desc}. No text.`;
+          w = isVertical ? 768 : 1376; h = isVertical ? 1376 : 768;
         }
-
-        const isVertical = pipelineState.ratio === '9:16';
-        const targetW = isVertical ? 768 : 1376;
-        const targetH = isVertical ? 1376 : 768;
-
         if (state.engineMode === 'demo') {
           await new Promise(r => setTimeout(r, 400));
-          item.img = createArtworkDataUri(item.name || item.time || 'Keyframe', '#FC0C97', '#6366F1', pipelineState.ratio);
+          item.img = createArtworkDataUri(item.name || 'Image', '#FC0C97', '#6366F1', collection === 'characters' ? '16:9' : pipelineState.ratio);
           item.confirmed = true;
-          renderAllPipelineCards();
           return;
         }
-
-        const apiUrl = (document.getElementById('cfg-api-url')?.value || 'https://eekeong--comfy-headless-api.us-east.modal.run/generate').trim();
-        const streamUrl = apiUrl.replace(/\/generate\/?$/, '/generate_stream');
-        const apiKey = (document.getElementById('cfg-api-key')?.value || getStudioKey()).trim();
-
-        const workflowOverride = {
-          "5": {
-            class_type: 'EmptyLatentImage',
-            inputs: { width: targetW, height: targetH, batch_size: 1 }
+        const data = await pipeCallGpuStream({
+          prompt: fullPrompt,
+          workflow_type: 'flux_pro',
+          workflow_override: {
+            "5": { class_type: 'EmptyLatentImage', inputs: { width: w, height: h, batch_size: 1 } },
+            "6": { class_type: 'CLIPTextEncode', inputs: { text: fullPrompt } },
+            "3": { class_type: 'KSampler', inputs: { seed: Math.floor(Math.random() * 99999999) } }
           },
-          "6": {
-            class_type: 'CLIPTextEncode',
-            inputs: { text: fullPrompt }
-          },
-          "3": {
-            class_type: 'KSampler',
-            inputs: { steps: 20, cfg: 1.0, seed: Math.floor(Math.random() * 99999999) }
-          }
-        };
-
-        const resp = await fetch(streamUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-          body: JSON.stringify({
-            prompt: fullPrompt,
-            workflow_type: 'flux_pro',
-            workflow_override: workflowOverride,
-            api_key: apiKey,
-            return_base64: true
-          })
+          return_base64: true
         });
-        if (!resp.ok) {
-          const errTxt = await resp.text();
-          throw new Error(errTxt || `云端出图返回 HTTP ${resp.status}`);
-        }
-
-        const reader = resp.body.getReader();
-        const decoder = new TextDecoder('utf-8');
-        let buffer = '';
-        let finalData = null;
-
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split('\n');
-          buffer = lines.pop() || '';
-          for (const rawLine of lines) {
-            const line = rawLine.trim();
-            if (!line) continue;
-            let evt = null;
-            try { evt = JSON.parse(line.replace(/^data:\s*/, '')); } catch (e) { continue; }
-            if (evt.type === 'error') {
-              throw new Error(evt.message || evt.error || '云端生图出错');
-            } else if (evt.type === 'result') {
-              finalData = evt.data || evt;
-            }
-          }
-        }
-        if (!finalData && buffer.trim()) {
-          try {
-            const evt = JSON.parse(buffer.trim().replace(/^data:\s*/, ''));
-            if (evt.type === 'result') finalData = evt.data || evt;
-          } catch (e) {}
-        }
-        if (!finalData) {
-          throw new Error('云端未返回图片数据');
-        }
-        const b64 = finalData.base64 || finalData.image_base64 || finalData.media_base64;
-        if (!b64) {
-          throw new Error('云端返回结果中缺少图片 Base64');
-        }
-        const mime = finalData.mime_type || 'image/png';
-        item.img = b64.startsWith('data:') ? b64 : `data:${mime};base64,${b64}`;
+        const out = (data.outputs || [])[0] || data;
+        const b64 = out.base64 || out.data_uri || data.base64;
+        if (!b64) throw new Error('云端没有回传图片');
+        item.img = b64.startsWith('data:') ? b64 : `data:${out.mime_type || 'image/png'};base64,${b64}`;
         item.confirmed = true;
       } catch (err) {
-        alert(`生成图片失败：${err.message || err}`);
+        alert(`画图失败：${err.message || err}`);
       } finally {
-        if (loadingOverlay) {
-          loadingOverlay.classList.add('hidden');
-          loadingOverlay.classList.remove('flex');
-        }
+        if (loadingOverlay) { loadingOverlay.classList.add('hidden'); loadingOverlay.classList.remove('flex'); }
         renderAllPipelineCards();
       }
     }
 
     async function generateAllPipelineImages(forceRegenerateAll) {
       if (pipelineState.isGeneratingImages) return;
+      const queue = [];
+      ['characters', 'scenes'].forEach(col => {
+        pipelineState[col].forEach((item, idx) => {
+          if (forceRegenerateAll || !item.img) queue.push({ col, idx, label: item.name });
+        });
+      });
+      if (!queue.length) {
+        alert('角色和场景都画好了。要全部重画，请按【全部重画】。');
+        return;
+      }
       pipelineState.isGeneratingImages = true;
-
       const statusBar = document.getElementById('pipe-img-gen-status-bar');
       const statusText = document.getElementById('pipe-img-gen-status-text');
       const progressBadge = document.getElementById('pipe-img-gen-progress-badge');
-
-      const queue = [];
-      ['characters', 'scenes', 'shots'].forEach(col => {
-        pipelineState[col].forEach((item, idx) => {
-          if (forceRegenerateAll || !item.img) {
-            queue.push({ col, idx, label: item.name || `镜头 ${idx + 1}` });
-          }
-        });
-      });
-
-      if (queue.length === 0) {
-        pipelineState.isGeneratingImages = false;
-        alert('全部【人物 + 场景 + 分镜】都已经生成好图片啦！如果你想全部重画，可以点旁边的【🔄 全部重新画一轮】，或者直接拉到第 3 步合成视频！');
-        return;
-      }
-
-      if (statusBar) {
-        statusBar.classList.remove('hidden');
-        statusBar.classList.add('flex');
-      }
-
-      for (let i = 0; i < queue.length; i++) {
-        const task = queue[i];
-        const pct = Math.round((i / queue.length) * 100);
-        if (statusText) statusText.textContent = `正在单卡极速生成 (${i + 1}/${queue.length})：${task.label}（复用同一张已预热显卡，不额外开卡）...`;
-        if (progressBadge) progressBadge.textContent = `${pct}%`;
-        await generateSinglePipelineImage(task.col, task.idx);
-      }
-
-      if (statusText) statusText.textContent = `已完成 ${queue.length} 张图片生成，云端 15 秒后自动休眠`;
-      if (progressBadge) progressBadge.textContent = '100%';
+      if (statusBar) { statusBar.classList.remove('hidden'); statusBar.classList.add('flex'); }
+      let done = 0;
+      if (statusText) statusText.textContent = `正在画 ${queue.length} 张图（最多 ${PIPE_MAX_PARALLEL} 张同时画）...`;
+      if (progressBadge) progressBadge.textContent = `0 / ${queue.length}`;
+      await pipeRunPool(queue.map(t => async () => {
+        await generateSinglePipelineImage(t.col, t.idx);
+        done++;
+        if (progressBadge) progressBadge.textContent = `${done} / ${queue.length}`;
+      }), PIPE_MAX_PARALLEL);
+      if (statusText) statusText.textContent = `画好了 ${queue.length} 张图。请看一下，满意就按【全部确认】。`;
       pipelineState.isGeneratingImages = false;
       fetchModalLiveCredits(false);
     }
 
+    async function pipeRunPool(tasks, limit) {
+      let next = 0;
+      const worker = async () => {
+        while (next < tasks.length) {
+          const t = tasks[next++];
+          try { await t(); } catch (e) { console.warn(e); }
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(limit, tasks.length) }, worker));
+    }
+
+    // ---------- 每一镜的官方格式指令 ----------
+    // 图片顺序要跟云端一样：先放镜头自己的第一帧（节点 "1"），再按顺序放 char_ref_1、char_ref_2 ...
+    function buildShotH3Package(sh, idx) {
+      const styleTag = PIPELINE_STYLE_TAGS[pipelineState.style] || PIPELINE_STYLE_TAGS.cinective_3d;
+      const soundscape = (document.getElementById('pipe-soundscape')?.value || '').trim() || 'Natural ambience of the location.';
+      const chars = sh.charIds.map(id => pipelineState.characters.find(c => c.id === id)).filter(Boolean);
+      const scene = pipelineState.scenes.find(s => s.id === sh.sceneId) || pipelineState.scenes[0];
+      const imagesByNode = {};
+      let pic = 0;
+      if (sh.img) { imagesByNode['1'] = sh.img; pic = 1; }
+      let refN = 0;
+      const defs = [];
+      const localSub = {};
+      chars.forEach((c, j) => {
+        const sub = j + 1;
+        localSub[pipelineState.characters.indexOf(c) + 1] = sub;
+        const look = (c.prompt || '').trim().replace(/\.$/, '');
+        if (c.img) {
+          refN++; pic++;
+          imagesByNode[`char_ref_${refN}`] = c.img;
+          defs.push(`<Subject ${sub}> is ${c.name}, whose appearance comes from <Picture ${pic}>, a reference sheet showing the same person from the front, side and back${look ? `: ${look}` : ''}.`);
+        } else {
+          defs.push(`<Subject ${sub}> is ${c.name}${look ? `: ${look}` : ''}.`);
+        }
+      });
+      const sceneSub = chars.length + 1;
+      if (scene) {
+        // 场景图是空景；拍片时人会在里面，所以把「没有人 / 空的」这些字拿掉
+        const sdesc = (scene.prompt || '').trim().replace(/\.$/, '')
+          .replace(/,?\s*\b(no|without)\s+(people|person|humans?|characters?|figures?)\b/gi, '')
+          .replace(/^(an?\s+)?empty\s+/i, '').replace(/\s{2,}/g, ' ').trim();
+        if (scene.img) {
+          refN++; pic++;
+          imagesByNode[`char_ref_${refN}`] = scene.img;
+          defs.push(`<Subject ${sceneSub}> is the ${scene.name} environment in <Picture ${pic}>${sdesc ? `: ${sdesc}` : ''}.`);
+        } else {
+          defs.push(`<Subject ${sceneSub}> is the ${scene.name} environment${sdesc ? `: ${sdesc}` : ''}.`);
+        }
+      }
+      if (sh.img) defs.push(`<Picture 1> is the first frame of [Shot 1].`);
+
+      // 把全局角色号 <Subject 3> 换成这一镜里的号；不在这一镜的角色直接写名字
+      const action = (sh.prompt || '').replace(/<Subject\s*(\d+)>/gi, (m, n) => {
+        const g = parseInt(n, 10);
+        if (localSub[g]) return `<Subject ${localSub[g]}>`;
+        return pipelineState.characters[g - 1]?.name || 'a person';
+      }).trim().replace(/\s+/g, ' ').replace(/^(The|A|An)\b/, m => m.toLowerCase());
+      const cam = pipeCamera(sh.camera).en;
+      let line = `[Shot 1] ${scene ? `In <Subject ${sceneSub}>, ` : ''}${action}${/[.!?。]$/.test(action) ? '' : '.'} ${cam}`;
+      const speaker = chars.find(c => c.id === sh.speakerId);
+      if (speaker && sh.dialogue.trim()) {
+        let voice = (speaker.voice || '').trim().replace(/\.$/, '') || 'natural speaking voice';
+        voice = voice.charAt(0).toLowerCase() + voice.slice(1);
+        if (!/voice/i.test(voice)) voice += ' voice';
+        if (!/^(a|an|the)\s/i.test(voice)) voice = (/^[aeiou]/i.test(voice) ? 'an ' : 'a ') + voice;
+        line += ` <Subject ${localSub[pipelineState.characters.indexOf(speaker) + 1]}> (S1) says with ${voice}, <d>[${sh.lang || 'Chinese'}] ${sh.dialogue.trim()}</d> Then closes the mouth.`;
+      } else {
+        line += ' Nobody speaks in this shot.';
+      }
+      const prompt = [
+        'subject_definitions:',
+        ...defs,
+        '',
+        'integrated_multimodal_description:',
+        `The video uses a ${styleTag.replace(/,?\s*(ultra-detailed\s*)?8k/gi, '')} look.`,
+        line,
+        '',
+        'overall_soundscape:',
+        soundscape,
+        '',
+        'non_diegetic_music:',
+        'none'
+      ].join('\n');
+      return { prompt, imagesByNode, picCount: pic };
+    }
+
     function compilePipelineMasterPrompt() {
       const outEl = document.getElementById('pipe-compiled-prompt');
-      if (!outEl) return;
+      if (!outEl) return '';
+      const txt = pipelineState.shots.map((sh, i) => `===== 镜头 ${i + 1}（${sh.dur} 秒）=====\n${buildShotH3Package(sh, i).prompt}`).join('\n\n');
+      outEl.value = txt;
+      updatePipelineCostEstimate();
+      return txt;
+    }
 
-      const styleTag = PIPELINE_STYLE_TAGS[pipelineState.style] || PIPELINE_STYLE_TAGS.cinective_3d;
-      const soundscape = document.getElementById('pipe-soundscape')?.value || 'Cinematic atmosphere, clear Mandarin dialogue.';
-      const numShots = pipelineState.shots.length;
+    function pipeResChoice() {
+      const v = document.getElementById('pipe-video-res')?.value || '768P';
+      return v.includes('1080') ? '1080P' : (v.includes('480') ? '480P' : '768P');
+    }
 
-      // In our packing order:
-      // <Picture 1..numShots> = Storyboard Shot Keyframes (Shot 1..N)
-      // <Picture numShots+1..M> = Character Reference Sheets (<Subject 1..K>)
-      const subjectLines = pipelineState.characters.map((c, idx) => {
-        const picNum = numShots + idx + 1;
-        return `- <Subject ${idx + 1}> (${c.name}, appearance locked to <Picture ${picNum}>): ${c.prompt}`;
-      }).join('\n');
+    // 估价（2026-12-06 实测 768P 官方 20 步）：5 秒一镜约 400 秒显卡，10 秒一镜约 1150 秒显卡
+    function estimatePipelineShotGpuSecs(dur) {
+      const f = { '480P': 0.45, '768P': 1, '1080P': 1.8 }[pipeResChoice()] || 1;
+      return (dur >= 10 ? 1150 : 400) * f;
+    }
+    function estimatePipelineShotUsd(dur) {
+      return estimatePipelineShotGpuSecs(dur) * 0.00062;
+    }
+    function updatePipelineCostEstimate() {
+      const el = document.getElementById('pipe-cost-estimate');
+      if (!el) return;
+      const todo = pipelineState.shots.filter(s => !(s.video && s.video.status === 'done'));
+      const secs = pipelineState.shots.reduce((a, s) => a + s.dur, 0);
+      const usd = todo.reduce((a, s) => a + estimatePipelineShotUsd(s.dur), 0);
+      el.textContent = `${pipelineState.shots.length} 镜 · 成片约 ${secs} 秒 · 还要拍 ${todo.length} 镜，估计约 RM ${(usd * 4.4).toFixed(2)}（真实花费看右上角账单）`;
+    }
 
-      const sceneDesc = pipelineState.scenes[0]
-        ? `Master Scene Lock (${pipelineState.scenes[0].name}): ${pipelineState.scenes[0].prompt}`
-        : '';
+    // ---------- 拍摄进度列表 ----------
+    function renderPipelineShotProgress() {
+      const list = document.getElementById('pipe-shot-progress-list');
+      if (!list) return;
+      const mediaBase = getModalCloudMediaBaseUrl();
+      list.innerHTML = pipelineState.shots.map((sh, i) => {
+        const v = sh.video || { status: 'idle' };
+        const badge = {
+          idle: `<span class="text-slate-400">${v.note || '还没拍'}</span>`,
+          running: `<span class="text-pink-300">⏳ ${pipeEsc(v.msg || '拍摄中')} ${v.pct ? v.pct + '%' : ''}</span>`,
+          done: `<span class="text-emerald-300">✅ 拍好了${v.elapsed ? ' · ' + Math.round(v.elapsed) + ' 秒' : ''}</span>`,
+          error: `<span class="text-rose-300" title="${pipeEsc(v.msg)}">❌ ${pipeEsc((v.msg || '失败').slice(0, 60))}</span>`
+        }[v.status] || '';
+        const link = v.status === 'done' && v.rel
+          ? `<a href="${mediaBase}${encodeURIComponent(v.rel)}" target="_blank" class="text-[11px] text-slate-300 underline">看</a>` : '';
+        const btn = v.status === 'running' ? ''
+          : `<button onclick="runPipelineShots([${i}])" class="text-[11px] font-bold text-[#FC0C97] hover:underline cursor-pointer">${v.status === 'done' ? '重拍' : '拍这一镜'}</button>`;
+        return `<div class="flex items-center gap-2 text-xs py-1.5 border-b border-white/5">
+            <span class="font-bold text-white w-14 shrink-0">镜头 ${i + 1}</span>
+            <span class="text-slate-400 w-10 shrink-0">${sh.dur} 秒</span>
+            <span class="flex-1 min-w-0 truncate">${badge}</span>
+            ${link} ${btn}
+          </div>`;
+      }).join('');
+      const allDone = pipelineState.shots.length > 0 && pipelineState.shots.every(s => s.video && s.video.status === 'done');
+      const joinBtn = document.getElementById('btn-pipe-join');
+      if (joinBtn) joinBtn.disabled = !allDone || pipelineState.isJoining;
+      updatePipelineCostEstimate();
+    }
 
-      const shotLines = pipelineState.shots.map((sh, idx) => {
-        const dialoguePart = sh.dialogue && sh.dialogue.trim()
-          ? ` speaking clearly with natural lip-sync: <d>[Mandarin] ${sh.dialogue.trim()}</d>`
-          : '';
-        return `[Shot ${idx + 1} | ${sh.time} | Keyframe <Picture ${idx + 1}> | Camera: ${sh.camera}] ${sh.prompt}${dialoguePart}`;
-      }).join('\n');
+    // ---------- 拍一镜 ----------
+    async function runOnePipelineShot(idx) {
+      const sh = pipelineState.shots[idx];
+      if (!sh) return;
+      const pkg = buildShotH3Package(sh, idx);
+      sh.video = { status: 'running', msg: '准备图片', pct: 0 };
+      renderPipelineShotProgress();
+      try {
+        const imagesByNode = {};
+        for (const [k, src] of Object.entries(pkg.imagesByNode)) imagesByNode[k] = await imageSrcToDataUri(src);
+        sh.video.msg = '等显卡开机';
+        renderPipelineShotProgress();
+        const t0 = performance.now();
+        const data = await pipeCallGpuStream({
+          prompt: pkg.prompt,
+          image_url: null,
+          images_by_node: imagesByNode,
+          audios_by_node: {},
+          workflow_type: 'minimax_h3',
+          workflow_override: {
+            "3": {
+              class_type: 'MinimaxHailuoVideoNode',
+              inputs: {
+                prompt_text: pkg.prompt,
+                duration: sh.dur,
+                resolution: pipeResChoice(),
+                motion_mode: 'official_20step',
+                aspect_ratio: pipelineState.ratio || '16:9'
+              }
+            }
+          },
+          return_base64: false
+        }, (evt) => {
+          sh.video.pct = evt.percent || sh.video.pct;
+          sh.video.msg = (evt.message || evt.status || '拍摄中').slice(0, 40);
+          renderPipelineShotProgress();
+        });
+        const out = (data.outputs || []).find(o => /\.mp4$/i.test(o.filename || '')) || (data.outputs || [])[0];
+        if (!out || !/\.mp4$/i.test(out.filename || '')) throw new Error('云端没有回传视频');
+        const rel = out.subfolder ? `output/${out.subfolder}/${out.filename}` : `output/${out.filename}`;
+        sh.video = { status: 'done', rel, elapsed: data.elapsed_seconds || (performance.now() - t0) / 1000 };
+      } catch (err) {
+        sh.video = { status: 'error', msg: err.message || String(err) };
+      }
+      renderPipelineShotProgress();
+    }
 
-      const compiled = `[Style & Visual Lock] ${styleTag}\n${sceneDesc}\n\n[Subject Definitions]\n${subjectLines}\n\n[Multi-Shot Storyboard & Performance]\n${shotLines}\n\n[Overall Soundscape] ${soundscape}`;
-      outEl.value = compiled;
-      return compiled;
+    // 拍多镜：最多 4 镜同时拍（4 张显卡）
+    async function runPipelineShots(indexes) {
+      if (!pipelineState.shots.length) { alert('还没有镜头。请先在第 1 步拆剧本。'); return; }
+      const list = (indexes && indexes.length) ? indexes
+        : pipelineState.shots.map((s, i) => i).filter(i => !(pipelineState.shots[i].video && pipelineState.shots[i].video.status === 'done'));
+      if (!list.length) { joinPipelineFilm(); return; }
+      const todo = list.filter(i => pipelineState.shots[i].video?.status !== 'running');
+      if (!todo.length) return;
+      const noPicChars = pipelineState.characters.filter(c => !c.img && pipelineState.shots.some((s, i) => todo.includes(i) && s.charIds.includes(c.id)));
+      const noPicScene = pipelineState.scenes.filter(s => !s.img && pipelineState.shots.some((sh, i) => todo.includes(i) && sh.sceneId === s.id));
+      const emptyShots = todo.filter(i => !pipelineState.shots[i].prompt.trim());
+      if (emptyShots.length) { alert(`镜头 ${emptyShots.map(i => i + 1).join('、')} 还没写画面与动作。`); return; }
+      const usd = todo.reduce((a, i) => a + estimatePipelineShotUsd(pipelineState.shots[i].dur), 0);
+      // 4 张卡同时拍：总时间 ≈ 每一轮里最久的那一镜
+      const secsList = todo.map(i => estimatePipelineShotGpuSecs(pipelineState.shots[i].dur)).sort((a, b) => b - a);
+      let waitSecs = 0;
+      for (let k = 0; k < secsList.length; k += PIPE_MAX_PARALLEL) waitSecs += secsList[k];
+      let msg = `要拍 ${todo.length} 镜（最多 ${PIPE_MAX_PARALLEL} 镜同时拍），估计约 RM ${(usd * 4.4).toFixed(2)}，大约 ${Math.ceil(waitSecs / 60)} 分钟。\n（5 秒一镜约 7 分钟，10 秒一镜约 20 分钟，网页不要关）`;
+      if (noPicChars.length || noPicScene.length) {
+        msg += `\n\n⚠️ 这些还没有图，MiniMax 只能照文字想象，每一镜的样子会不一样：${[...noPicChars.map(c => c.name), ...noPicScene.map(s => s.name)].join('、')}`;
+      }
+      if (!confirm(msg + '\n\n开始拍？')) return;
+      pipelineState.film = null;
+      const btn = document.getElementById('btn-pipe-generate-video');
+      if (btn) btn.disabled = true;
+      await pipeRunPool(todo.map(i => () => runOnePipelineShot(i)), PIPE_MAX_PARALLEL);
+      if (btn) btn.disabled = false;
+      fetchModalLiveCredits(false);
+      const failed = pipelineState.shots.filter(s => s.video?.status === 'error').length;
+      if (failed) {
+        alert(`有 ${failed} 镜没拍成功（原因写在右边列表）。可以按那一镜的【拍这一镜】再试，全部拍好后会自动接片。`);
+        return;
+      }
+      if (pipelineState.shots.every(s => s.video?.status === 'done')) await joinPipelineFilm();
+    }
+
+    // 旧按钮名字保留：第 3 步大按钮
+    async function runPipelineFinalVideoGeneration() {
+      return runPipelineShots(null);
+    }
+
+    // ---------- 接成一支完整片（云端，不用显卡）----------
+    async function joinPipelineFilm() {
+      const shots = pipelineState.shots;
+      if (!shots.length || !shots.every(s => s.video?.status === 'done')) {
+        alert('还有镜头没拍好，接不了。');
+        return;
+      }
+      if (pipelineState.isJoining) return;
+      pipelineState.isJoining = true;
+      const overlay = document.getElementById('pipe-video-loading-overlay');
+      const titleEl = document.getElementById('pipe-video-loading-title');
+      const subEl = document.getElementById('pipe-video-loading-sub');
+      const badgeEl = document.getElementById('pipe-video-status-badge');
+      const vidEl = document.getElementById('pipe-final-video');
+      if (overlay) { overlay.classList.remove('hidden'); overlay.classList.add('flex'); }
+      if (titleEl) titleEl.textContent = `正在把 ${shots.length} 镜接成一支片...`;
+      if (subEl) subEl.textContent = '不用显卡，约 10~60 秒';
+      if (badgeEl) badgeEl.textContent = '接片中';
+      renderPipelineShotProgress();
+      try {
+        const title = pipelineState.characters[0]?.name || '分镜成片';
+        const resp = await fetch(`${getActiveCreditBase()}/concat_videos`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ paths: shots.map(s => s.video.rel), title })
+        });
+        const res = await resp.json();
+        if (!res.ok) throw new Error(res.error || `HTTP ${resp.status}`);
+        pipelineState.film = res;
+        if (vidEl) {
+          vidEl.src = getModalCloudMediaBaseUrl() + encodeURIComponent(res.rel_path);
+          vidEl.play().catch(() => {});
+        }
+        if (badgeEl) badgeEl.textContent = `✅ 成片 ${Math.round(res.duration)} 秒`;
+        try { syncCloudHistoryFromModal(); } catch (e) {}
+      } catch (err) {
+        if (badgeEl) badgeEl.textContent = '⚠️ 接片失败';
+        alert(`接片失败：${err.message || err}\n每一镜的视频还在，可以再按【接成完整片】。`);
+      } finally {
+        pipelineState.isJoining = false;
+        if (overlay) { overlay.classList.add('hidden'); overlay.classList.remove('flex'); }
+        renderPipelineShotProgress();
+      }
     }
 
     async function imageSrcToDataUri(src) {
@@ -6460,186 +6463,6 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
         reader.onerror = reject;
         reader.readAsDataURL(blob);
       });
-    }
-
-    async function runPipelineFinalVideoGeneration() {
-      if (pipelineState.isGeneratingVideo) return;
-
-      const missingShots = pipelineState.shots.filter(s => !s.img);
-      if (missingShots.length > 0) {
-        const ok = confirm(`还有 ${missingShots.length} 个分镜镜头尚未生成关键帧图片。要先点【确定】直接用文字生成视频，还是点【取消】回去先点“一键云端生成全部未出图片”？`);
-        if (!ok) return;
-      }
-
-      pipelineState.isGeneratingVideo = true;
-      const overlay = document.getElementById('pipe-video-loading-overlay');
-      const titleEl = document.getElementById('pipe-video-loading-title');
-      const subEl = document.getElementById('pipe-video-loading-sub');
-      const barEl = document.getElementById('pipe-video-progress-bar');
-      const badgeEl = document.getElementById('pipe-video-status-badge');
-      const vidEl = document.getElementById('pipe-final-video');
-
-      if (overlay) {
-        overlay.classList.remove('hidden');
-        overlay.classList.add('flex');
-      }
-      if (badgeEl) badgeEl.textContent = '合成中';
-
-      try {
-        const masterPrompt = document.getElementById('pipe-compiled-prompt')?.value || compilePipelineMasterPrompt();
-        const resVal = document.getElementById('pipe-video-res')?.value || '768P (标准推荐)';
-        const durVal = document.getElementById('pipe-video-dur')?.value || '10s';
-        const engineId = pipelineState.engine || 'minimax_h3';
-
-        // Pack all confirmed shot keyframes first (<Picture 1..N>), then character sheets (<Picture N+1..M>)
-        const rawShotSrcs = pipelineState.shots.map(s => s.img).filter(Boolean);
-        const rawCharSrcs = pipelineState.characters.map(c => c.img).filter(Boolean);
-        const allRawSrcs = [...rawShotSrcs, ...rawCharSrcs];
-
-        if (titleEl) titleEl.textContent = `正在打包 ${rawShotSrcs.length} 张分镜图 + ${rawCharSrcs.length} 张角色锁脸图...`;
-        const b64Frames = [];
-        for (const src of allRawSrcs) {
-          const dataUri = await imageSrcToDataUri(src);
-          if (dataUri) b64Frames.push(dataUri);
-        }
-
-        const firstCam = pipelineState.shots[0]?.camera || '缓慢推镜 (Dolly In)';
-        const durSec = parseInt(String(durVal).replace(/\D/g, ''), 10) || 10;
-        const cleanRes = resVal.includes('768') || resVal.includes('1080') ? '768P' : '480P';
-
-        const imagesByNode = {};
-        rawShotSrcs.forEach((src, sIdx) => {
-          imagesByNode[String(sIdx + 1)] = src;
-        });
-        rawCharSrcs.forEach((src, cIdx) => {
-          imagesByNode[`char_ref_${cIdx + 1}`] = src;
-        });
-
-        const workflowPayload = {
-          "3": {
-            class_type: 'MinimaxHailuoVideoNode',
-            inputs: {
-              prompt_text: masterPrompt,
-              duration: durSec,
-              resolution: cleanRes,
-              motion_mode: engineId === 'anisora_2d' ? 'anisora_sakuga' : 'official_20step',
-              aspect_ratio: pipelineState.ratio || '16:9',
-              camera_motion: firstCam
-            }
-          }
-        };
-
-        const baseApiUrl = (document.getElementById('cfg-api-url')?.value || 'https://eekeong--comfy-headless-api.us-east.modal.run/generate').trim();
-        const streamUrl = baseApiUrl.replace(/\/generate\/?$/, '/generate_stream');
-        const apiKey = (document.getElementById('cfg-api-key')?.value || getStudioKey()).trim();
-
-        const t0 = performance.now();
-        const resp = await fetch(streamUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-          body: JSON.stringify({
-            prompt: masterPrompt,
-            image_url: b64Frames[0] || null,
-            images_by_node: imagesByNode,
-            workflow_type: engineId,
-            workflow_override: workflowPayload,
-            api_key: apiKey,
-            return_base64: true
-          })
-        });
-
-        if (!resp.ok) {
-          const errTxt = await resp.text();
-          throw new Error(errTxt || `云端视频接口返回 HTTP ${resp.status}`);
-        }
-
-        const reader = resp.body.getReader();
-        const decoder = new TextDecoder('utf-8');
-        let buffer = '';
-        let finalResult = null;
-
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split('\n');
-          buffer = lines.pop() || '';
-          for (const rawLine of lines) {
-            const line = rawLine.trim();
-            if (!line) continue;
-            const jsonStr = line.replace(/^data:\s*/, '');
-            let evt = null;
-            try { evt = JSON.parse(jsonStr); } catch (e) { continue; }
-            if (evt.type === 'progress') {
-              if (barEl) barEl.style.width = `${Math.max(10, evt.percent || 15)}%`;
-              if (titleEl) titleEl.textContent = evt.message || evt.status || '云端显卡正在渲染分镜视频...';
-              if (subEl) subEl.textContent = `当前进度: ${evt.percent || 0}% · 引擎: ${engineId === 'anisora_2d' ? 'AniSora V3.2' : 'MiniMax H3'}`;
-            } else if (evt.type === 'result') {
-              finalResult = evt.data || evt;
-            } else if (evt.type === 'error') {
-              throw new Error(evt.message || evt.error || '云端渲染出错');
-            }
-          }
-        }
-        if (!finalResult && buffer.trim()) {
-          try {
-            const evt = JSON.parse(buffer.trim().replace(/^data:\s*/, ''));
-            if (evt.type === 'result') finalResult = evt.data || evt;
-          } catch (e) {}
-        }
-
-        if (!finalResult) {
-          throw new Error('云端连接中断，未收到最终视频数据包');
-        }
-
-        const mediaB64 = finalResult.base64 || finalResult.media_base64 || finalResult.image_base64;
-        const mime = finalResult.mime_type || 'video/mp4';
-        const videoSrc = mediaB64.startsWith('data:') ? mediaB64 : `data:${mime};base64,${mediaB64}`;
-
-        if (vidEl) {
-          vidEl.src = videoSrc;
-          vidEl.play().catch(() => {});
-        }
-        if (badgeEl) badgeEl.textContent = '已完成';
-
-        const elapsedSec = ((performance.now() - t0) / 1000).toFixed(1) + 's';
-        const usedAssets = [
-          ...pipelineState.shots.filter(s => s.img).map((s, i) => ({ role: `分镜 ${i + 1}`, name: s.time, src: s.img })),
-          ...pipelineState.characters.filter(c => c.img).map((c, i) => ({ role: `角色 ${i + 1}`, name: c.name, src: c.img }))
-        ];
-
-        state.history.unshift({
-          id: 'pipe_' + Date.now(),
-          title: `流水线成片 · ${pipelineState.characters[0]?.name || '短剧分镜'}`,
-          templateId: engineId,
-          ratio: pipelineState.ratio,
-          time: elapsedSec,
-          createdAt: new Date().toLocaleString(),
-          costText: '$0.45 USD (约 RM 2.00)',
-          src: videoSrc,
-          cloudUrl: videoSrc,
-          isVideo: true,
-          prompt: masterPrompt,
-          params: [
-            { label: '流水线引擎', value: engineId === 'anisora_2d' ? 'B站 AniSora V3.2' : 'MiniMax H3 导演版' },
-            { label: '视频分辨率', value: resVal },
-            { label: '视频时长', value: durVal },
-            { label: '确认分镜数', value: `${pipelineState.shots.length} 镜` }
-          ],
-          assets: usedAssets
-        });
-        saveGenHistoryToStorage();
-        renderHistory();
-      } catch (err) {
-        alert('合成视频提醒：' + (err.message || err));
-        if (badgeEl) badgeEl.textContent = '⚠️ 合成中断';
-      } finally {
-        pipelineState.isGeneratingVideo = false;
-        if (overlay) {
-          overlay.classList.add('hidden');
-          overlay.classList.remove('flex');
-        }
-      }
     }
 
     window.addEventListener('DOMContentLoaded', () => {

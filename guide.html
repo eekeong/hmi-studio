@@ -72,7 +72,7 @@
   .num { font: 800 64px/1 "Plus Jakarta Sans", sans-serif; color: var(--pink); }
   .steps h3 { margin: 0 0 6px; font: 700 22px/1.35 "Plus Jakarta Sans", var(--cjk); }
   .steps p { margin: 0; color: var(--muted); }
-  .steps img { width: 100%; border-radius: 14px; border: 1px solid var(--line); display: block; }
+  .steps img, .steps video { width: 100%; height: auto; background: #000; border-radius: 14px; border: 1px solid var(--line); display: block; }
 
   /* template catalogue */
   .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
@@ -107,8 +107,24 @@
   .errs th { color: var(--muted); font-weight: 600; font-size: 14px; }
   .errs td:first-child { font-family: "JetBrains Mono", var(--cjk); font-size: 14px; color: var(--warn); width: 46%; }
 
+  /* storyboard film section */
+  .flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1.4fr; gap: 14px; align-items: center; margin: 0 0 44px; }
+  .flow figure { margin: 0; }
+  .flow img, .flow video { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; background: #000; }
+  .flow figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .flow .arrow { font-size: 24px; }
+  .tips { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 40px; }
+  .tips h3 { margin: 0 0 12px; font: 700 22px/1.35 "Plus Jakarta Sans", var(--cjk); }
+  .tips ol, .tips ul { margin: 0; padding-left: 1.2em; }
+  .tips li { margin-bottom: 12px; }
+  .tips .lim li::marker { color: var(--warn); }
+
   footer { padding: 40px 0 70px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
 
+  @media (max-width: 1180px) {
+    .logo .sub { display: none; }
+    .bar nav a { padding: 7px 9px; }
+  }
   @media (max-width: 900px) {
     .hero { grid-template-columns: 1fr; padding-top: 40px; }
     .steps li { grid-template-columns: 56px 1fr; }
@@ -117,6 +133,9 @@
     .tpl { grid-template-columns: 1fr; }
     .arrow { transform: rotate(90deg); }
     .rules { grid-template-columns: 1fr; }
+    .flow { grid-template-columns: 1fr; }
+    .flow .arrow { transform: rotate(90deg); }
+    .tips { grid-template-columns: 1fr; }
     .bar nav a:not(.open-app) { display: none; }
     .logo .sub { display: none; }
     .bar .wrap { gap: 10px; }
@@ -129,8 +148,9 @@
     <a class="logo" href="#top">HMI STUDIO<span class="sub"> · 新手教学</span></a>
     <nav aria-label="页面目录">
       <a href="#steps">7 步上手</a>
+      <a href="#film">一键拍短片</a>
       <a href="#templates">每个模版做什么</a>
-      <a href="#prompt">MiniMax 怎么写</a>
+      <a href="#prompt">MiniMax 写法</a>
       <a href="#errors">出错怎么办</a>
       <a class="open-app" href="index.html">打开工作台</a>
     </nav>
@@ -163,6 +183,53 @@
       <li><span class="num">6</span><div><h3>按「开始生成」，然后等</h3><p>上面会出现进度条和计时。视频通常要 2 到 12 分钟（看模版），等的时候可以去做别的事，不要关掉网页。</p></div><a href="guide/steps/step6.gif" target="_blank" rel="noopener" title="点一下看大图"><img src="guide/steps/step6.gif" alt="按开始生成并看进度" loading="lazy"></a></li>
       <li><span class="num">7</span><div><h3>看成品，满意就下载</h3><p>先按播放看一遍。满意就按「下载」存进电脑；不满意就改一下第 4 步的句子再拍一次。</p></div><a href="guide/steps/step7.gif" target="_blank" rel="noopener" title="点一下看大图"><img src="guide/steps/step7.gif" alt="播放成品并下载" loading="lazy"></a></li>
     </ol>
+  </section>
+
+  <section id="film" aria-labelledby="film-h">
+    <h2 id="film-h">一键拍短片：剧本 → 角色 → 分镜 → 成片</h2>
+    <p class="lead">有一个故事，想拍成好几个镜头的短片，而且每一镜的人都要长得一样？用「剧本流水线」。下面这支 25 秒的片，就是照着 7 步真的拍出来的。</p>
+
+    <div class="flow">
+      <figure><img src="guide/samples/in_sb_char1.jpg" alt="阿明的三视图" loading="lazy"><figcaption>角色 1：三视图</figcaption></figure>
+      <div class="arrow" aria-hidden="true">+</div>
+      <figure><img src="guide/samples/in_sb_char2.jpg" alt="丽姐的三视图" loading="lazy"><figcaption>角色 2：三视图</figcaption></figure>
+      <div class="arrow" aria-hidden="true">+</div>
+      <figure><img src="guide/samples/in_sb_scene1.jpg" alt="茶室空景" loading="lazy"><figcaption>场景：没有人的空景</figcaption></figure>
+      <div class="arrow" aria-hidden="true">→</div>
+      <figure><video src="guide/samples/out_storyboard_film.mp4" loop playsinline controls preload="none" poster="guide/samples/poster_storyboard_film.jpg"></video><figcaption>3 镜接成 25 秒，有对白（记得开声音）。3 镜同时拍，最久一镜 19 分钟，总共大约 RM 7.50</figcaption></figure>
+    </div>
+
+    <ol class="steps">
+      <li><span class="num">1</span><div><h3>打开「剧本流水线」</h3><p>在最上面点「剧本流水线」。这一页专门把一个故事，变成一支有好几个镜头的短片。</p></div><a href="guide/steps/sb_s1.mp4" target="_blank" rel="noopener" title="点一下看大图"><video class="stepvid" data-src="guide/steps/sb_s1.mp4" poster="guide/steps/sb_s1.jpg" width="1440" height="900" muted loop playsinline preload="none" aria-label="点选剧本流水线"></video></a></li>
+      <li><span class="num">2</span><div><h3>贴剧本，按「AI 拆剧本」</h3><p>把故事贴进大框框，按粉红色按钮。AI 会读完整个故事，分出角色、场景和每一个镜头（约 10 到 30 秒）。只有一句话点子？在上面那一格写一句话，按「一句话写剧本」。</p></div><a href="guide/steps/sb_s2.mp4" target="_blank" rel="noopener" title="点一下看大图"><video class="stepvid" data-src="guide/steps/sb_s2.mp4" poster="guide/steps/sb_s2.jpg" width="1440" height="900" muted loop playsinline preload="none" aria-label="贴剧本并让 AI 拆解"></video></a></li>
+      <li><span class="num">3</span><div><h3>一键画三视图和场景</h3><p>按「画全部还没画的图」。每个角色会画一张三视图（正面、侧面、背面），每个场景画一张没有人的空景。最多 4 张同时画，约 1 分钟。</p></div><a href="guide/steps/sb_s3.mp4" target="_blank" rel="noopener" title="点一下看大图"><video class="stepvid" data-src="guide/steps/sb_s3.mp4" poster="guide/steps/sb_s3.jpg" width="1440" height="900" muted loop playsinline preload="none" aria-label="一键画出角色三视图和场景"></video></a></li>
+      <li><span class="num">4</span><div><h3>看清楚，满意就「全部确认」</h3><p>三张是不是同一个人？衣服颜色对不对？不满意就改下面的描述，按「重画三视图」。满意了按「全部确认」。</p></div><a href="guide/steps/sb_s4.mp4" target="_blank" rel="noopener" title="点一下看大图"><video class="stepvid" data-src="guide/steps/sb_s4.mp4" poster="guide/steps/sb_s4.jpg" width="1440" height="900" muted loop playsinline preload="none" aria-label="检查三视图后全部确认"></video></a></li>
+      <li><span class="num">5</span><div><h3>检查每一个镜头</h3><p>粉红色名字 = 这一镜有出场的人，点一下加入或拿掉。再看：在哪个场景、拍 5 秒还是 10 秒、谁讲话、讲什么。</p></div><a href="guide/steps/sb_s5.mp4" target="_blank" rel="noopener" title="点一下看大图"><video class="stepvid" data-src="guide/steps/sb_s5.mp4" poster="guide/steps/sb_s5.jpg" width="1440" height="900" muted loop playsinline preload="none" aria-label="检查每个镜头的角色、场景、秒数和台词"></video></a></li>
+      <li><span class="num">6</span><div><h3>按「开拍全部镜头」，然后等</h3><p>会先告诉你要花多少钱、等几分钟。每一镜用一张显卡，最多 4 镜同时拍。右边会显示每一镜拍到第几步。不要关网页。</p></div><a href="guide/steps/sb_s6.mp4" target="_blank" rel="noopener" title="点一下看大图"><video class="stepvid" data-src="guide/steps/sb_s6.mp4" poster="guide/steps/sb_s6.jpg" width="1440" height="900" muted loop playsinline preload="none" aria-label="开拍并看每一镜的进度"></video></a></li>
+      <li><span class="num">7</span><div><h3>自动接成一支完整片</h3><p>全部拍好后，系统会自动把每一镜按顺序接起来（不用显卡，约 20 秒），右边直接播放。哪一镜不满意，只按那一镜的「重拍」，再按「接成完整片」。</p></div><a href="guide/steps/sb_s7.mp4" target="_blank" rel="noopener" title="点一下看大图"><video class="stepvid" data-src="guide/steps/sb_s7.mp4" poster="guide/steps/sb_s7.jpg" width="1440" height="900" muted loop playsinline preload="none" aria-label="自动接成完整短片并播放"></video></a></li>
+    </ol>
+
+    <div class="tips">
+      <div>
+        <h3>怎样拍得顺：5 个习惯</h3>
+        <ol>
+          <li><b>一个镜头只做一件事。</b>谁、在哪里、做什么、讲什么，写清楚。要拍「坐着 → 站起来 → 走出门」，就拆成 3 镜。</li>
+          <li><b>三视图没问题才开拍。</b>画一张图大约 RM 0.10，拍一镜要 RM 1 到 3。图不对先重画，比拍坏了重拍便宜很多。</li>
+          <li><b>每一镜都检查粉红色名字。</b>没有点到的人，MiniMax 不认识他，会画成另一个人。</li>
+          <li><b>尽量用 5 秒。</b>5 秒一镜约 7 分钟、RM 1；10 秒一镜约 20 分钟、RM 3。台词很长才用 10 秒。</li>
+          <li><b>台词一镜一两句。</b>太长会讲不完，嘴巴也会对不上。</li>
+        </ol>
+      </div>
+      <div>
+        <h3>现在还做不到的（老实讲）</h3>
+        <ul class="lim">
+          <li>场景图里的乱字（例如黑板上的字）会跟着进视频。看到就先重画场景。</li>
+          <li>动作不一定 100% 照写。测试里写「抬头看门口」，拍出来是站着看。不满意就改句子，只重拍那一镜。</li>
+          <li>AI 听不出台词有没有讲错。拍好后自己开声音听一遍。</li>
+          <li>镜头和镜头之间是直接切过去，没有转场效果。</li>
+        </ul>
+      </div>
+    </div>
   </section>
 
   <section id="templates" aria-labelledby="tpl-h">
@@ -313,6 +380,9 @@ non_diegetic_music: none</pre>
         <tr><td>这个模板要先上传至少 1 张图片</td><td>这个模版一定要图片。回到第 3 步上传一张图，再按生成。</td></tr>
         <tr><td>这个账号的云端还没装「…」视频模型</td><td>你现在用的户口（上面「户口」那个按钮）没有装这个模型。换回 eekeong 主号再试。</td></tr>
         <tr><td>这次视频没有拍成功（只出了图片）</td><td>这次失败了，系统没有给你假视频。再按一次生成；连续失败就告诉管理员。</td></tr>
+        <tr><td>AI 这次拆不了</td><td>AI 那边暂时没回应，卡片没有被改动。等 1 分钟再按一次「AI 拆剧本」。</td></tr>
+        <tr><td>有 N 镜没拍成功</td><td>右边列表会写原因。按那一镜的「拍这一镜」再试；全部拍好会自动接片。</td></tr>
+        <tr><td>接片失败</td><td>每一镜的视频还在云端，不会不见。再按一次「接成完整片」。</td></tr>
         <tr><td>钥匙不对或没带钥匙</td><td>登录钥匙错了。向管理员拿新的工作室钥匙，重新贴上。</td></tr>
       </tbody>
     </table>
@@ -323,6 +393,16 @@ non_diegetic_music: none</pre>
   <div class="wrap">所有样本：2026 年 12 月 6 日，eekeong 户口，默认设定实拍。暂时收起来的模版（换脸、打光、放大、换衣、换背景、贴 Logo、线稿、VACE、小红书封面），等真的工具装好、测试过才会放回来。</div>
 </footer>
 
+<script>
+/* 教学短片：滑到眼前才下载、才播放；离开就暂停，省流量 */
+(function(){
+  var vids=document.querySelectorAll('video.stepvid');
+  if(!('IntersectionObserver' in window)){vids.forEach(function(v){v.src=v.dataset.src;v.play().catch(function(){});});return;}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;
+    if(e.isIntersecting){if(!v.src){v.src=v.dataset.src;}v.play().catch(function(){});}else{v.pause();}});},{rootMargin:'150px 0px',threshold:0.25});
+  vids.forEach(function(v){io.observe(v);});
+})();
+</script>
 <script>
   // 明暗切换（默认暗色）
   const themeBtn = document.getElementById('theme');

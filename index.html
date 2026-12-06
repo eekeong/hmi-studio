@@ -565,17 +565,49 @@
     <!-- =================================================================== -->
     <section id="view-pipeline" class="hidden flex-col gap-6">
 
+      <!-- 第 0 页：你手上有什么？ -->
+      <div id="pipe-start" class="bg-white rounded-2xl border border-slate-200/90 p-8 flex flex-col gap-6">
+        <div>
+          <div class="text-xl font-extrabold text-slate-900">你手上有什么？</div>
+          <div class="text-xs text-slate-500 mt-1.5">选一个。后面一页只做一件事，做完按「下一步」。</div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <button onclick="pipeChooseMode('idea')" class="pipe-mode-card text-left rounded-2xl border border-slate-200 hover:border-[#FC0C97] bg-slate-50/60 p-5 flex flex-col gap-2 cursor-pointer transition">
+            <span class="text-2xl">💡</span>
+            <span class="text-sm font-extrabold text-slate-900">只有一个点子</span>
+            <span class="text-xs text-slate-500 leading-relaxed">写一句话，AI 帮你写成剧本，再分好镜头。</span>
+          </button>
+          <button onclick="pipeChooseMode('script')" class="pipe-mode-card text-left rounded-2xl border border-slate-200 hover:border-[#FC0C97] bg-slate-50/60 p-5 flex flex-col gap-2 cursor-pointer transition">
+            <span class="text-2xl">📝</span>
+            <span class="text-sm font-extrabold text-slate-900">已经有剧本</span>
+            <span class="text-xs text-slate-500 leading-relaxed">把剧本贴进来，AI 帮你分出角色、场景和镜头。</span>
+          </button>
+          <button onclick="pipeChooseMode('both')" class="pipe-mode-card text-left rounded-2xl border border-slate-200 hover:border-[#FC0C97] bg-slate-50/60 p-5 flex flex-col gap-2 cursor-pointer transition">
+            <span class="text-2xl">🧑‍🎨</span>
+            <span class="text-sm font-extrabold text-slate-900">剧本 + 角色图</span>
+            <span class="text-xs text-slate-500 leading-relaxed">你已经有角色三视图。用你自己的图，只画场景。</span>
+          </button>
+        </div>
+        <a href="guide.html#film" target="_blank" rel="noopener" class="text-xs font-bold text-[#FC0C97] hover:underline self-start">第一次用？看 7 步教学</a>
+      </div>
+
+      <!-- 步骤条 -->
+      <div id="pipe-stepbar" class="items-center gap-3" style="display:none">
+        <div id="pipe-stepbar-items" class="flex-1 grid grid-cols-2 md:grid-cols-4 gap-2"></div>
+        <button onclick="pipeShowStart()" class="px-3 py-2 rounded-lg border border-slate-200 hover:border-[#FC0C97] text-xs font-semibold text-slate-600 hover:text-[#FC0C97] cursor-pointer whitespace-nowrap">↺ 重新选</button>
+      </div>
+
       <!-- ================================================================= -->
       <!-- STAGE 1: SCRIPT INPUT & STYLE / ENGINE CONFIG                     -->
       <!-- ================================================================= -->
-      <div class="bg-white rounded-2xl border border-slate-200/90 p-6 flex flex-col gap-5">
+      <div id="pipe-page-1" class="bg-white rounded-2xl border border-slate-200/90 p-6 flex flex-col gap-5" style="display:none">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div class="flex items-center gap-2.5">
             <span class="w-6 h-6 rounded-full bg-[#FC0C97] text-white text-xs font-extrabold flex items-center justify-center">1</span>
-            <span class="font-bold text-sm text-slate-900">剧本与画风</span>
-            <a href="guide.html#film" target="_blank" rel="noopener" class="text-xs font-bold text-[#FC0C97] hover:underline">第一次用？看 7 步教学</a>
+            <span id="pipe-page1-title" class="font-bold text-sm text-slate-900">剧本与画风</span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] text-slate-400">或者先玩范本：</span>
             <button onclick="loadPipelinePreset('sejarah_kedaulatan')" class="px-3 py-1.5 rounded-lg bg-[#FDF2F8] hover:bg-[#FC0C97] text-[#FC0C97] hover:text-white border border-[#FC0C97]/30 text-xs font-bold cursor-pointer transition">
               👑 Form 5 历史：奇葩国王面试
             </button>
@@ -595,7 +627,7 @@
         </div>
 
         <!-- Global Style, Ratio & Video Engine Row -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label class="text-xs font-bold text-slate-700 block mb-1.5">视觉画风</label>
             <select id="pipe-style-select" onchange="onPipelineConfigChange()" class="saas-input w-full rounded-lg border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-800 bg-white">
@@ -612,7 +644,7 @@
               <option value="9:16">9:16 竖屏 (768 × 1376)</option>
             </select>
           </div>
-          <div>
+          <div class="hidden">
             <label class="text-xs font-bold text-slate-700 block mb-1.5">视频引擎</label>
             <select id="pipe-engine-select" onchange="onPipelineConfigChange()" class="saas-input w-full rounded-lg border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-800 bg-white">
               <option value="minimax_h3">MiniMax H3（会说话 · 认得角色图）</option>
@@ -622,7 +654,8 @@
 
         <!-- Real AI LLM Brain Config + 1-Sentence Idea Generator + Script Textarea -->
         <div class="flex flex-col gap-3">
-          <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 flex flex-wrap items-center justify-between gap-2">
+          <details class="order-last rounded-xl border border-slate-200 p-3"><summary class="text-[11px] font-semibold text-slate-500 cursor-pointer">高级：用自己的 AI Key（不填也可以，免费）</summary>
+          <div class="mt-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 text-xs">
               <span id="pipe-llm-status-badge" class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold">🤖 已内置云端免 Key 真实 AI 导演大脑（RM 0 免费）</span>
               <span class="text-slate-600">直接点下方按钮即可由真 AI 写剧本和拆解分镜（也可按需填入自己的 Gemini / OpenAI Key）：</span>
@@ -631,8 +664,9 @@
               <input id="pipe-llm-api-key" type="password" oninput="onLlmKeyInput(this.value)" placeholder="可选：自带 Gemini / OpenAI Key" class="saas-input flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800 bg-white" />
             </div>
           </div>
+          </details>
 
-          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+          <div id="pipe-idea-row" class="flex flex-wrap sm:flex-nowrap items-center gap-2">
             <input id="pipe-one-line-idea" type="text" value="我想拍一个吉隆坡少年在夜市捡到神秘怀表的动漫短片" placeholder="只有一句话点子？在这里输入（例如：大马小学生在食堂发现咖喱角会说话）..." class="saas-input flex-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs text-slate-800 bg-white" />
             <button id="btn-pipe-expand-idea" onclick="expandOneLineIdeaToScript()" class="py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-[#FC0C97] text-white text-xs font-bold cursor-pointer transition whitespace-nowrap">
               🤖 一句话写剧本
@@ -651,11 +685,11 @@
       <!-- ================================================================= -->
       <!-- STAGE 2: GENERATE & REVIEW ALL IMAGES (CHARACTERS + SCENE + SHOTS)-->
       <!-- ================================================================= -->
-      <div class="bg-white rounded-2xl border border-slate-200/90 p-6 flex flex-col gap-6">
+      <div id="pipe-page-2" class="bg-white rounded-2xl border border-slate-200/90 p-6 flex flex-col gap-6" style="display:none">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div class="flex items-center gap-2.5">
             <span class="w-6 h-6 rounded-full bg-[#FC0C97] text-white text-xs font-extrabold flex items-center justify-center">2</span>
-            <span class="font-bold text-sm text-slate-900">角色三视图、场景、分镜</span>
+            <span id="pipe-page2-title" class="font-bold text-sm text-slate-900">角色三视图和场景</span>
             <span id="pipe-approval-summary-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">已确认 0 / 0</span>
           </div>
 
@@ -671,6 +705,8 @@
             </button>
           </div>
         </div>
+
+        <div id="pipe-page2-hint" class="-mt-3 text-xs text-slate-500"></div>
 
         <!-- Batch Image Generation Progress Bar (Hidden when idle) -->
         <div id="pipe-img-gen-status-bar" class="hidden rounded-xl bg-slate-900 text-white p-3.5 items-center justify-between gap-3">
@@ -696,26 +732,34 @@
           <div id="pipe-scenes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
 
-        <!-- 2C: Storyboard Shots -->
-        <div class="flex flex-col gap-3 pt-3 border-t border-slate-100">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-900">分镜画面</span>
-            <button onclick="addPipelineShotCard()" class="px-3 py-1 rounded-lg border border-slate-200 hover:border-[#FC0C97] text-xs font-semibold text-slate-700 hover:text-[#FC0C97] cursor-pointer">+ 添加分镜</button>
+      </div>
+
+      <!-- 第 3 页：检查每一个镜头（连线图 + 镜头卡） -->
+      <div id="pipe-page-3" class="bg-white rounded-2xl border border-slate-200/90 p-6 flex flex-col gap-5" style="display:none">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-[#FC0C97] text-white text-xs font-extrabold flex items-center justify-center">3</span>
+            <span class="font-bold text-sm text-slate-900">检查每一个镜头</span>
           </div>
-          <div id="pipe-shots-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+          <button onclick="addPipelineShotCard()" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:border-[#FC0C97] text-xs font-semibold text-slate-700 hover:text-[#FC0C97] cursor-pointer">+ 添加镜头</button>
         </div>
+        <div class="flex flex-col gap-2">
+          <div class="text-xs text-slate-500">粉红色 = 这一镜有出场的人；灰色 = 在哪个场景拍。点镜头，可以跳去改它。</div>
+          <div id="pipe-relmap" class="w-full overflow-x-auto text-slate-800"></div>
+        </div>
+        <div id="pipe-shots-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
       </div>
 
       <!-- ================================================================= -->
       <!-- STAGE 3: CONFIRM & ONE-CLICK GENERATE FINAL VIDEO                 -->
       <!-- ================================================================= -->
-      <div class="bg-[#12141C] rounded-2xl border border-slate-800 p-6 text-white grid grid-cols-1 lg:grid-cols-12 gap-6 items-start shadow-lg">
+      <div id="pipe-page-4" class="bg-[#12141C] rounded-2xl border border-slate-800 p-6 text-white grid grid-cols-1 lg:grid-cols-12 gap-6 items-start shadow-lg" style="display:none">
 
         <!-- Left 6 Cols -->
         <div class="lg:col-span-6 flex flex-col gap-4">
           <div class="flex items-center justify-between border-b border-white/10 pb-3">
             <div class="flex items-center gap-2.5">
-              <span class="w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center">3</span>
+              <span class="w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center">4</span>
               <span class="font-bold text-sm text-white">拍片 + 接片</span>
             </div>
           </div>
@@ -786,6 +830,13 @@
           </div>
         </div>
 
+      </div>
+
+      <!-- 上一步 / 下一步 -->
+      <div id="pipe-nav" class="items-center justify-between gap-3" style="display:none">
+        <button id="pipe-nav-back" onclick="pipeBack()" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:border-[#FC0C97] text-xs font-bold text-slate-600 hover:text-[#FC0C97] cursor-pointer">← 上一步</button>
+        <span id="pipe-nav-msg" class="flex-1 text-center text-xs font-bold text-amber-600"></span>
+        <button id="pipe-nav-next" onclick="pipeNext()" class="px-6 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition">下一步 →</button>
       </div>
 
     </section>
@@ -5468,6 +5519,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
     function loadPipelinePreset(key) {
       const preset = PIPELINE_PRESETS[key] || PIPELINE_PRESETS.detective;
       pipelineState.presetKey = key;
+      pipelineState.autoPreset = false;
       pipelineState.style = preset.style;
       pipelineState.ratio = preset.ratio;
       pipelineState.engine = preset.engine;
@@ -5543,7 +5595,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
         applyStoryboardData(aiData);
         renderAllPipelineCards();
         if (fbEl) {
-          fbEl.textContent = `🤖 AI 写好了剧本：${pipelineState.characters.length} 个角色、${pipelineState.scenes.length} 个场景、${pipelineState.shots.length} 个镜头。请检查每一镜。`;
+          fbEl.textContent = `🤖 AI 写好了剧本：${pipelineState.characters.length} 个角色、${pipelineState.scenes.length} 个场景、${pipelineState.shots.length} 个镜头。看一下剧本，没问题就按右下角「下一步」。`;
           fbEl.classList.remove('hidden');
         }
       } catch (err) {
@@ -5768,7 +5820,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
         const aiData = await callRealLlmForScriptBreakdown(rawText, llmKey);
         applyStoryboardData(aiData);
         renderAllPipelineCards();
-        showFb(`🤖 AI 拆好了：${pipelineState.characters.length} 个角色、${pipelineState.scenes.length} 个场景、${pipelineState.shots.length} 个镜头。请检查每一镜的出场角色。`);
+        showFb(`🤖 AI 拆好了：${pipelineState.characters.length} 个角色、${pipelineState.scenes.length} 个场景、${pipelineState.shots.length} 个镜头。按右下角「下一步」。`);
       } catch (err) {
         const reason = (err && err.message) ? err.message : String(err);
         if (parseExplicitStoryboardFormat(rawText)) {
@@ -5782,9 +5834,203 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
         if (btn) { btn.disabled = false; onLlmKeyInput(llmKey); }
       }
       if (shouldScroll) {
-        const charGrid = document.getElementById('pipe-characters-grid');
-        if (charGrid) charGrid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const nextBtn = document.getElementById('pipe-nav-next');
+        if (nextBtn) nextBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
+    }
+
+    // ---------- 一页一步（向导）----------
+    const PIPE_MODES = {
+      idea:   { steps: ['写剧本', '角色和场景', '检查镜头', '开拍'], p1: '写一句话，让 AI 写剧本', p2: '角色三视图和场景' },
+      script: { steps: ['贴剧本', '角色和场景', '检查镜头', '开拍'], p1: '贴剧本，让 AI 分镜头', p2: '角色三视图和场景' },
+      both:   { steps: ['贴剧本', '上传角色图 + 画场景', '检查镜头', '开拍'], p1: '贴剧本，让 AI 分镜头', p2: '上传你的角色三视图，再画场景' }
+    };
+    pipelineState.mode = null;
+    pipelineState.page = 0;
+
+    function pipeScrollTop() {
+      const el = document.getElementById('view-pipeline');
+      if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 90) });
+    }
+
+    function pipeShowStart() {
+      pipelineState.page = 0;
+      renderPipeWizard();
+      pipeScrollTop();
+    }
+
+    function pipeChooseMode(m) {
+      if (pipelineState.autoPreset) {
+        // 第一次进来：把开机时放着的范本清掉，让你放自己的东西
+        pipelineState.autoPreset = false;
+        pipelineState.characters = []; pipelineState.scenes = []; pipelineState.shots = []; pipelineState.film = null;
+        const scriptEl = document.getElementById('pipe-raw-script');
+        if (scriptEl) scriptEl.value = '';
+        const fb = document.getElementById('pipe-parse-feedback');
+        if (fb) fb.classList.add('hidden');
+      }
+      pipelineState.mode = m;
+      pipelineState.page = 1;
+      renderAllPipelineCards();
+      pipeScrollTop();
+      const focusEl = document.getElementById(m === 'idea' ? 'pipe-one-line-idea' : 'pipe-raw-script');
+      if (focusEl) setTimeout(() => focusEl.focus(), 50);
+    }
+
+    // 这一页做完了没有？没做完就说还差什么
+    function pipePageProblem(page) {
+      const P = pipelineState;
+      if (page === 1) {
+        if (!P.shots.length) return P.mode === 'idea' ? '先按「一句话写剧本」，AI 写好才能下一步' : '先按「AI 拆剧本」，分好镜头才能下一步';
+        if (!P.scenes.length) return '至少要有 1 个场景';
+      }
+      if (page === 2) {
+        const all = [...P.characters, ...P.scenes];
+        const noImg = all.filter(i => !i.img);
+        if (noImg.length) {
+          const noChar = P.characters.filter(c => !c.img);
+          if (P.mode === 'both' && noChar.length) return `还没上传三视图：${noChar.map(c => c.name).join('、')}`;
+          return `还有 ${noImg.length} 张图没画：${noImg.map(i => i.name).join('、')}`;
+        }
+        const notOk = all.filter(i => !i.confirmed);
+        if (notOk.length) return `还有 ${notOk.length} 张没确认。满意就按「全部确认」`;
+      }
+      if (page === 3) {
+        const empty = P.shots.findIndex(sh => !(sh.prompt || '').trim());
+        if (empty >= 0) return `镜头 ${empty + 1} 还没写画面与动作`;
+      }
+      return '';
+    }
+
+    function pipeGoPage(n) {
+      if (n > pipelineState.page) {
+        for (let k = pipelineState.page; k < n; k++) {
+          const why = pipePageProblem(k);
+          if (why) {
+            if (k !== pipelineState.page) { pipelineState.page = k; renderPipeWizard(); }
+            const msg = document.getElementById('pipe-nav-msg');
+            if (msg) { msg.textContent = '⚠️ ' + why; msg.classList.remove('animate-pulse'); void msg.offsetWidth; msg.classList.add('animate-pulse'); setTimeout(() => msg.classList.remove('animate-pulse'), 1600); }
+            return;
+          }
+        }
+      }
+      pipelineState.page = Math.max(1, Math.min(4, n));
+      renderPipeWizard();
+      pipeScrollTop();
+      if (pipelineState.page === 4) updatePipelineCostEstimate();
+    }
+    function pipeNext() { pipeGoPage(pipelineState.page + 1); }
+    function pipeBack() { if (pipelineState.page <= 1) pipeShowStart(); else pipeGoPage(pipelineState.page - 1); }
+
+    function renderPipeWizard() {
+      const P = pipelineState;
+      const page = P.page || 0;
+      const mode = PIPE_MODES[P.mode] || PIPE_MODES.script;
+      const show = (id, on, disp) => { const el = document.getElementById(id); if (el) el.style.display = on ? (disp || '') : 'none'; };
+      show('pipe-start', page === 0);
+      show('pipe-stepbar', page > 0, 'flex');
+      show('pipe-nav', page > 0, 'flex');
+      [1, 2, 3, 4].forEach(n => show('pipe-page-' + n, page === n));
+      if (!page) return;
+
+      const bar = document.getElementById('pipe-stepbar-items');
+      if (bar) bar.innerHTML = mode.steps.map((t, i) => {
+        const n = i + 1;
+        const cls = n === page ? 'bg-[#FC0C97] text-white border-[#FC0C97]'
+          : n < page ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : 'bg-white text-slate-400 border-slate-200';
+        return `<button onclick="pipeGoPage(${n})" class="rounded-xl border ${cls} px-3 py-2 text-xs font-bold text-left cursor-pointer truncate">${n < page ? '✓' : n}. ${t}</button>`;
+      }).join('');
+
+      const t1 = document.getElementById('pipe-page1-title'); if (t1) t1.textContent = mode.p1;
+      const t2 = document.getElementById('pipe-page2-title'); if (t2) t2.textContent = mode.p2;
+      show('pipe-idea-row', P.mode === 'idea', 'flex');
+      const hint = document.getElementById('pipe-page2-hint');
+      if (hint) hint.textContent = P.mode === 'both'
+        ? '每个角色按「📁 上传三视图」放你的图 → 按「画场景」→ 看清楚，满意按「全部确认」。'
+        : '按「画全部还没画的图」→ 看清楚三张是不是同一个人 → 满意按「全部确认」。';
+      const genBtn = document.getElementById('btn-pipe-gen-all-images');
+      if (genBtn && !P.isGeneratingImages) genBtn.textContent = P.mode === 'both' ? '画场景' : '画全部还没画的图';
+
+      const back = document.getElementById('pipe-nav-back');
+      if (back) back.textContent = page === 1 ? '← 重新选' : '← 上一步';
+      const next = document.getElementById('pipe-nav-next');
+      const msg = document.getElementById('pipe-nav-msg');
+      if (msg) msg.textContent = '';
+      if (next) {
+        next.style.display = page === 4 ? 'none' : '';
+        const ready = !pipePageProblem(page);
+        next.textContent = page === 3 ? '下一步：开拍 →' : '下一步 →';
+        next.className = 'px-6 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition ' +
+          (ready ? 'bg-[#FC0C97] hover:bg-[#e00985] text-white shadow-lg' : 'bg-slate-100 text-slate-400 border border-slate-200');
+      }
+      if (page === 3) renderPipeRelMap();
+    }
+
+    // 第 3 页的连线图：左边角色 + 场景，右边镜头
+    function renderPipeRelMap() {
+      const box = document.getElementById('pipe-relmap');
+      if (!box) return;
+      const P = pipelineState;
+      const left = [
+        ...P.characters.map(c => ({ kind: 'char', id: c.id, name: c.name, img: c.img })),
+        ...P.scenes.map(s => ({ kind: 'scene', id: s.id, name: s.name, img: s.img }))
+      ];
+      const right = P.shots;
+      if (!left.length || !right.length) { box.innerHTML = ''; return; }
+      if (box.clientWidth && box.clientWidth < 600) {
+        // 手机：画线太挤，改成一行一个镜头，前面放出场的人和场景
+        const thumb = (it, ring) => it ? `<span class="inline-flex items-center gap-1 rounded-full border ${ring} px-1.5 py-0.5 text-[11px] font-bold">${it.img ? `<img src="${it.img}" class="w-6 h-4 object-cover rounded" />` : ''}${pipeEsc(it.name)}</span>` : '';
+        box.innerHTML = '<div class="flex flex-col gap-2">' + right.map((sh, j) => {
+          const cs = sh.charIds.map(id => P.characters.find(c => c.id === id)).filter(Boolean);
+          const sc = P.scenes.find(x => x.id === sh.sceneId);
+          return `<button onclick="pipeJumpToShot(${j})" class="text-left rounded-xl border border-slate-200 p-2.5 flex flex-col gap-1.5 cursor-pointer">
+            <span class="text-xs font-extrabold">镜头 ${j + 1} · ${sh.dur} 秒</span>
+            <span class="flex flex-wrap gap-1">${cs.map(c => thumb(c, 'border-[#FC0C97] text-[#FC0C97]')).join('')}${thumb(sc, 'border-slate-300 text-slate-500')}</span></button>`;
+        }).join('') + '</div>';
+        return;
+      }
+      const W = 900, NH = 54, GAP = 14;
+      const H = Math.max(left.length, right.length) * (NH + GAP) + GAP;
+      const yOf = (i, n) => (H - (n * (NH + GAP) - GAP)) / 2 + i * (NH + GAP);
+      const LX = 10, LW = 250, RX = 610, RW = 280;
+      const ly = {}; left.forEach((n, i) => { ly[n.id] = yOf(i, left.length) + NH / 2; });
+      let lines = '';
+      right.forEach((sh, j) => {
+        const ry = yOf(j, right.length) + NH / 2;
+        const link = (id, scene) => {
+          if (ly[id] === undefined) return;
+          lines += `<path d="M${LX + LW} ${ly[id]} C${LX + LW + 160} ${ly[id]} ${RX - 160} ${ry} ${RX} ${ry}" fill="none" stroke="${scene ? '#94A3B8' : '#FC0C97'}" stroke-width="${scene ? 1.5 : 2}" ${scene ? 'stroke-dasharray="5 4" opacity=".7"' : 'opacity=".85"'}/>`;
+        };
+        sh.charIds.forEach(id => link(id, false));
+        link(sh.sceneId, true);
+      });
+      const nodeBox = (x, y, w, accent) => `<rect x="${x}" y="${y}" width="${w}" height="${NH}" rx="10" fill="rgba(148,163,184,.08)" stroke="${accent}" stroke-opacity=".55"/>`;
+      const leftNodes = left.map((n, i) => {
+        const y = yOf(i, left.length);
+        const acc = n.kind === 'char' ? '#FC0C97' : '#94A3B8';
+        return `${nodeBox(LX, y, LW, acc)}
+          ${n.img ? `<image href="${n.img}" x="${LX + 6}" y="${y + 6}" width="72" height="${NH - 12}" preserveAspectRatio="xMidYMid slice"/>` : `<rect x="${LX + 6}" y="${y + 6}" width="72" height="${NH - 12}" rx="6" fill="rgba(148,163,184,.15)"/>`}
+          <text x="${LX + 88}" y="${y + 23}" font-size="13" font-weight="700" fill="currentColor">${pipeEsc(n.name).slice(0, 14)}</text>
+          <text x="${LX + 88}" y="${y + 41}" font-size="11" fill="${acc}">${n.kind === 'char' ? '角色' : '场景'}</text>`;
+      }).join('');
+      const rightNodes = right.map((sh, j) => {
+        const y = yOf(j, right.length);
+        const who = sh.speakerId ? (P.characters.find(c => c.id === sh.speakerId)?.name || '') : '';
+        const sub = who ? `🗣️ ${who}：${sh.dialogue || ''}` : '没人说话';
+        return `<g onclick="pipeJumpToShot(${j})" style="cursor:pointer">${nodeBox(RX, y, RW, '#FC0C97')}
+          <text x="${RX + 12}" y="${y + 23}" font-size="13" font-weight="700" fill="currentColor">镜头 ${j + 1} · ${sh.dur} 秒</text>
+          <text x="${RX + 12}" y="${y + 41}" font-size="11" fill="#94A3B8">${pipeEsc(sub).slice(0, 26)}</text></g>`;
+      }).join('');
+      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:640px;max-height:${H}px" role="img" aria-label="角色和场景连到哪一个镜头">${lines}${leftNodes}${rightNodes}</svg>`;
+    }
+
+    function pipeJumpToShot(j) {
+      const card = document.getElementById('pipe-shots-grid')?.children[j];
+      if (!card) return;
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.classList.add('ring-2', 'ring-[#FC0C97]');
+      setTimeout(() => card.classList.remove('ring-2', 'ring-[#FC0C97]'), 1800);
     }
 
     // ---------- 分镜板：画卡片 ----------
@@ -5820,15 +6066,22 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
               <button onclick="removePipelineItem('characters', ${idx})" class="text-slate-400 hover:text-rose-500 text-xs px-1 cursor-pointer" title="删除">✕</button>
             </div>
           </div>
-          ${pipeImgBox(c, 'characters', idx, '还没有三视图（正面 · 侧面 · 背面）', '正在画三视图...')}
+          ${pipeImgBox(c, 'characters', idx, pipelineState.mode === 'both' ? '按下面「📁 上传三视图」放你的图' : '还没有三视图（正面 · 侧面 · 背面）', '正在画三视图...')}
           <textarea rows="3" oninput="updatePipelineItemField('characters', ${idx}, 'prompt', this.value)" class="saas-input w-full rounded-lg border border-slate-200 p-2 text-[11px] text-slate-700 bg-white leading-snug" placeholder="样子和衣服（英文最好）">${pipeEsc(c.prompt)}</textarea>
           <input type="text" value="${pipeEsc(c.voice || '')}" oninput="updatePipelineItemField('characters', ${idx}, 'voice', this.value)" class="saas-input w-full rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] text-slate-700 bg-white" placeholder="声音，例如：deep calm middle-aged male voice" />
+          ${pipelineState.mode === 'both' ? `
+          <div class="flex items-center gap-1.5">
+            <label class="flex-1 text-center py-1.5 px-2.5 rounded-lg bg-[#FC0C97] hover:bg-[#e00985] text-white text-[11px] font-bold cursor-pointer">📁 ${c.img ? '换一张三视图' : '上传三视图'}
+              <input type="file" accept="image/*" class="hidden" onchange="uploadPipelineItemImage(event, 'characters', ${idx})" />
+            </label>
+            <button onclick="generateSinglePipelineImage('characters', ${idx})" class="py-1.5 px-2.5 rounded-lg border border-slate-200 bg-white hover:border-[#FC0C97] text-slate-500 text-[11px] font-semibold cursor-pointer">没有图？让 AI 画</button>
+          </div>` : `
           <div class="flex items-center gap-1.5">
             <button onclick="generateSinglePipelineImage('characters', ${idx})" class="flex-1 py-1.5 px-2.5 rounded-lg bg-[#FC0C97] hover:bg-[#e00985] text-white text-[11px] font-bold cursor-pointer">🎨 ${c.img ? '重画三视图' : '画三视图'}</button>
             <label class="py-1.5 px-2.5 rounded-lg border border-slate-200 bg-white hover:border-[#FC0C97] text-slate-700 text-[11px] font-semibold cursor-pointer">📁 换图
               <input type="file" accept="image/*" class="hidden" onchange="uploadPipelineItemImage(event, 'characters', ${idx})" />
             </label>
-          </div>
+          </div>`}
         </div>`).join('');
 
       sceneGrid.innerHTML = pipelineState.scenes.map((sc, idx) => `
@@ -5918,6 +6171,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       updatePipelineApprovalBadges();
       compilePipelineMasterPrompt();
       renderPipelineShotProgress();
+      renderPipeWizard();
     }
 
     function updatePipelineItemField(collection, idx, field, val) {
@@ -6144,13 +6398,15 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
     async function generateAllPipelineImages(forceRegenerateAll) {
       if (pipelineState.isGeneratingImages) return;
       const queue = [];
-      ['characters', 'scenes'].forEach(col => {
+      // 「剧本 + 角色图」：角色用你自己上传的图，这里只画场景
+      const cols = pipelineState.mode === 'both' ? ['scenes'] : ['characters', 'scenes'];
+      cols.forEach(col => {
         pipelineState[col].forEach((item, idx) => {
           if (forceRegenerateAll || !item.img) queue.push({ col, idx, label: item.name });
         });
       });
       if (!queue.length) {
-        alert('角色和场景都画好了。要全部重画，请按【全部重画】。');
+        alert(pipelineState.mode === 'both' ? '场景都画好了。要重画，请按【全部重画】。' : '角色和场景都画好了。要全部重画，请按【全部重画】。');
         return;
       }
       pipelineState.isGeneratingImages = true;
@@ -6477,6 +6733,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       renderDynamicControls();
       selectHistoryItem(0);
       loadPipelinePreset('sejarah_kedaulatan');
+      pipelineState.autoPreset = true;
       try {
         const savedLlmKey = localStorage.getItem('hmi_pipe_llm_key') || '';
         const llmInput = document.getElementById('pipe-llm-api-key');

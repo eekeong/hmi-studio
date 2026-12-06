@@ -1640,7 +1640,7 @@
               "prompt_text": "[Shot 1] Medium close-up of @角色1 looking at the camera in warm studio lighting, speaking naturally with lip-sync: <d>[Chinese] 大家好，欢迎来到我们的全新工作室！</d>\n[Shot 2] Smooth camera push-in transition to Shot 2, subtle ambient room sound.",
               "duration": 5,
               "resolution": "768P",
-              "motion_mode": "dmad_8step",
+              "motion_mode": "official_20step",
               "aspect_ratio": "16:9",
               "fps": 24,
               "seed": 88421029
@@ -1796,7 +1796,7 @@
               "prompt_text": "Medium close-up portrait of @角色1 smiling and speaking naturally to camera in studio lighting: <d>[Chinese] 大家好！今天跟大家分享一个超好用的新功能！</d>",
               "resolution": "768P",
               "duration": 5,
-              "motion_mode": "dmad_8step",
+              "motion_mode": "official_20step",
               "aspect_ratio": "9:16",
               "seed": 7721902
             },
@@ -2137,7 +2137,7 @@
               inputs: {
                 duration: 5,
                 resolution: '768P',
-                motion_mode: 'dmad_8step',
+                motion_mode: 'official_20step',
                 aspect_ratio: '16:9'
               },
               _meta: { title: 'VC_BASIC MiniMax H3 视频参数' }
@@ -2178,7 +2178,7 @@
               ...(typeof wv[0] === 'string' && wv[0].trim() ? { prompt: wv[0] } : {}),
               duration: 5,
               resolution: '768P',
-              motion_mode: 'dmad_8step',
+              motion_mode: 'official_20step',
               aspect_ratio: '16:9'
             },
             _meta: { title: 'VC_BASIC MiniMax H3 剧情与参数' }
@@ -2400,9 +2400,10 @@
             const isWan = ct.includes('Wan') || ['wan_4step', 'wan_20step'].includes(val);
             let mLabel = '渲染模式';
             let mOpts = [
-              { label: '标准 10步', value: 'dmad_8step' },
-              { label: '精修 20步', value: 'full_20step' },
-              { label: '极速 4步', value: 'fast_4step' }
+              { label: '官方标准 20步（推荐）', value: 'official_20step' },
+              { label: '精修 25步（更慢）', value: 'full_20step' },
+              { label: '快速省钱 10步', value: 'dmad_8step' },
+              { label: '极速 4步（容易走样）', value: 'fast_4step' }
             ];
             if (isAnisora) {
               mLabel = '动画画风';
@@ -3651,10 +3652,21 @@ detailed_description:
             if (isH3Tpl) {
               base[k].previewThumb = base[k].previewThumb || SUB_TEMPLATES.minimax_h3.previewThumb;
               base[k].previewVideo = base[k].previewVideo || SUB_TEMPLATES.minimax_h3.previewVideo;
-              base[k].ioTag = '🥋 已桥接 8步 DMAD 防糊加速';
+              base[k].ioTag = '官方标准 20步';
             }
           }
         });
+        // 一次性升级：旧版默认的「快速 10步」改成「官方标准 20步」（只做一次，之后你自己选的不会被改）
+        try {
+          if (!localStorage.getItem('hmi_h3_official_mode_v1')) {
+            Object.values(base).forEach(t => {
+              Object.values((t && t.workflow) || {}).forEach(n => {
+                if (n && n.inputs && n.inputs.motion_mode === 'dmad_8step') n.inputs.motion_mode = 'official_20step';
+              });
+            });
+            localStorage.setItem('hmi_h3_official_mode_v1', '1');
+          }
+        } catch (e) {}
         state.templates = base;
       } catch (e) {}
     }
@@ -4768,7 +4780,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
         tplTitle.slice(0, 14),
         resCtrl ? String(resCtrl.value) : '768P',
         durCtrl ? `${durCtrl.value}秒` : '5秒',
-        modeCtrl ? (modeCtrl.value === 'dmad_8step' ? '8步 DMAD' : modeCtrl.value) : '8步 DMAD',
+        modeCtrl ? ({ official_20step: '官方20步', full_20step: '精修25步', dmad_8step: '快速10步', fast_4step: '极速4步' }[modeCtrl.value] || modeCtrl.value) : '官方20步',
         activeRatio
       ];
 
@@ -6497,7 +6509,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
               prompt_text: masterPrompt,
               duration: durSec,
               resolution: cleanRes,
-              motion_mode: engineId === 'anisora_2d' ? 'anisora_sakuga' : 'dmad_8step',
+              motion_mode: engineId === 'anisora_2d' ? 'anisora_sakuga' : 'official_20step',
               aspect_ratio: pipelineState.ratio || '16:9',
               camera_motion: firstCam
             }

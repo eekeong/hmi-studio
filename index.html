@@ -3613,6 +3613,7 @@ detailed_description:
     }
 
     function renderWsWizard() {
+      queueRouteSync();
       const page = state.wsPage || 1;
       const onWs = state.mainTab === 'playground';
       const show = (id, on, disp) => { const el = document.getElementById(id); if (el) el.style.display = on ? (disp || '') : 'none'; };
@@ -3777,6 +3778,98 @@ detailed_description:
       try { saved = localStorage.getItem('hmi_studio_theme') || 'dark'; } catch (e) {}
       applyStudioTheme(saved);
     }
+
+    // ===== 每一页有自己的网址（Hash 路由）=====
+    // #/studio  #/studio/video  #/studio/video/wan21_i2v  #/studio/video/wan21_i2v/settings
+    // #/storyboard  #/storyboard/script/2  #/history  #/editor
+    let _routeReady = false, _routeApplying = false, _routeQueued = false;
+    const WS_CAT_NAMES = { video: '视频生成', image: '图片生成与修复', product: '电商商品', poster: '品牌海报与设计' };
+
+    function currentRoute() {
+      const t = state.mainTab || 'playground';
+      if (t === 'pipeline') {
+        const P = pipelineState;
+        return P.page > 0 ? `/storyboard/${P.mode || 'script'}/${P.page}` : '/storyboard';
+      }
+      if (t === 'history') return '/history';
+      if (t === 'editor') return '/editor';
+      const p = state.wsPage || 1;
+      if (p <= 1 || !state.mainCategory) return '/studio';
+      if (p === 2 || !state.template) return `/studio/${state.mainCategory}`;
+      return `/studio/${state.mainCategory}/${state.template}` + (p >= 4 ? '/settings' : '');
+    }
+
+    function routeTitle() {
+      const t = state.mainTab || 'playground';
+      if (t === 'pipeline') return pipelineState.page > 0 ? `剧本流水线 · 第 ${pipelineState.page} 步` : '剧本流水线';
+      if (t === 'history') return '作品历史';
+      if (t === 'editor') return '模版设置';
+      const p = state.wsPage || 1;
+      if (p <= 1) return '工作台';
+      const tpl = state.templates && state.templates[state.template];
+      if (p === 2 || !tpl) return '工作台 · ' + (WS_CAT_NAMES[state.mainCategory] || '选模版');
+      return '工作台 · ' + (tpl.title || state.template) + (p >= 4 ? ' · 设定' : '');
+    }
+
+    function syncRouteToUrl() {
+      _routeQueued = false;
+      if (!_routeReady || _routeApplying) return;
+      const h = '#' + currentRoute();
+      document.title = 'HMI Studio · ' + routeTitle();
+      if (location.hash !== h) history.pushState(null, '', h);
+    }
+
+    function queueRouteSync() {
+      if (_routeQueued) return;
+      _routeQueued = true;
+      Promise.resolve().then(syncRouteToUrl);
+    }
+
+    function applyRouteFromUrl() {
+      _routeApplying = true;
+      try {
+        let raw = location.hash.replace(/^#\/?/, '');
+        try { raw = decodeURIComponent(raw); } catch (e) {}
+        const [top, a, b, c] = raw.split('/').filter(Boolean);
+        if (top === 'storyboard') {
+          if (state.mainTab !== 'pipeline') switchMainTab('pipeline');
+          if (a && PIPE_MODES[a]) {
+            const n = Math.max(1, Math.min(4, parseInt(b || '1', 10) || 1));
+            if (pipelineState.mode !== a || !pipelineState.page) pipeChooseMode(a);
+            if (n !== pipelineState.page) pipeGoPage(n);  // 往前走还是会检查每一页有没有做完
+          } else if (pipelineState.page) {
+            pipeShowStart();
+          }
+        } else if (top === 'history') {
+          if (state.mainTab !== 'history') switchMainTab('history');
+        } else if (top === 'editor') {
+          if (state.mainTab !== 'editor') switchMainTab('editor');
+        } else {
+          if (state.mainTab !== 'playground') switchMainTab('playground');
+          const tpls = state.templates || {};
+          const catOk = a && Object.values(tpls).some(t => t.category === a);
+          if (catOk && b && tpls[b] && tpls[b].category === a) {
+            if (state.template !== b) selectTemplate(b);
+            if ((state.wsPage || 1) < 3) wsGo(3);
+            if (c === 'settings') wsGo(4); else if (state.wsPage !== 3) wsGo(3);
+          } else if (catOk) {
+            if (state.mainCategory !== a) selectMainCategory(a);
+            wsGo(2);
+          } else {
+            wsGo(1);
+          }
+        }
+      } catch (e) {
+        console.warn('route', e);
+      } finally {
+        _routeApplying = false;
+      }
+      // 网址里的那一页还不能去（例如还没放图）→ 网址改成真正停在的那一页
+      document.title = 'HMI Studio · ' + routeTitle();
+      history.replaceState(null, '', '#' + currentRoute());
+    }
+
+    window.addEventListener('hashchange', () => { if (_routeReady) applyRouteFromUrl(); });
 
     function switchMainTab(tab) {
       state.mainTab = tab;
@@ -6336,6 +6429,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
     function pipeBack() { if (pipelineState.page <= 1) pipeShowStart(); else pipeGoPage(pipelineState.page - 1); }
 
     function renderPipeWizard() {
+      queueRouteSync();
       const P = pipelineState;
       const page = P.page || 0;
       const mode = PIPE_MODES[P.mode] || PIPE_MODES.script;
@@ -7289,6 +7383,8 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       initModalAccountManager();
       fetchModalLiveCredits(false);
       syncCloudHistoryFromModal();
+      applyRouteFromUrl();
+      _routeReady = true;
     });
   </script>
 </body>

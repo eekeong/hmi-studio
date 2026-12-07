@@ -5,6 +5,7 @@ design-system/
 demo_skill_*.html
 skill_compare.html
 modal_comfy.py
+voice_clone.py
 *.json
 
 STUDIO-KEY.txt

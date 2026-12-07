@@ -4574,31 +4574,27 @@ detailed_description:
               oninput="updateCharacterDesc('${ch.id}', this.value)"
               class="w-full text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#FC0C97]"
             />
+            ${ch.refAudioDataUri ? `<div class="text-[11px] text-slate-500">🧬 学声音用的录音：<b class="text-slate-700">${ch.refAudioName || '录音'}</b>（选「学我上传的录音」再按「生成声音」）</div>` : ''}
             <div class="flex flex-wrap items-center justify-between gap-1.5">
               ${ch.audioDataUri ? `
                 <div class="flex items-center gap-2 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700 min-w-0">
-                  <span>🔊 ${ch.audioName || '已绑定大马语音'}</span>
+                  <span class="truncate max-w-[160px]" title="${(ch.audioName || '').replace(/"/g, '&quot;')}">🔊 ${ch.audioName || '已放声音'}</span>
                   <button onclick="previewCharacterAudio('${ch.id}')" class="underline hover:text-emerald-900 cursor-pointer shrink-0">试听</button>
+                  <a href="${ch.audioDataUri}" download="${ch.name || 'voice'}.mp3" class="underline hover:text-emerald-900 cursor-pointer shrink-0">下载</a>
                   <button onclick="clearCharacterAudio('${ch.id}')" class="text-rose-500 hover:text-rose-700 font-bold pl-0.5 cursor-pointer shrink-0">×</button>
                 </div>
               ` : `
                 <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-[#FDF2F8] border border-slate-200 hover:border-[#FC0C97]/40 text-xs font-semibold text-slate-600 hover:text-[#FC0C97] cursor-pointer">
                   <input type="file" accept="audio/*,.mp3,.wav,.m4a" class="hidden" onchange="handleCharacterAudioUpload(event, '${ch.id}')" />
-                  <span>🎤 上传声音</span>
+                  <span>🎤 上传真人录音</span>
                 </label>
               `}
-              <div class="flex items-center gap-1">
-                <select id="my-voice-sel-${ch.id}" class="rounded-md border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-700 bg-white">
-                  <option value="ms-MY-OsmanNeural">🇲🇾 马来文男声 (Osman)</option>
-                  <option value="ms-MY-YasminNeural">🇲🇾 马来文女声 (Yasmin)</option>
-                  <option value="zh-SG-WayneNeural">🇲🇾 新马华语男声 (Wayne)</option>
-                  <option value="zh-SG-LunaNeural">🇲🇾 新马华语女声 (Luna)</option>
-                  <option value="en-MY-WillemNeural">🇲🇾 Manglish 英文 (Willem)</option>
-                  <option value="mesolitica-husein">🇲🇾 Mesolitica Husein (F5-TTS)</option>
-                  <option value="mesolitica-idayu">🇲🇾 Mesolitica Idayu (F5-TTS)</option>
+              <div class="w-full flex items-center gap-1 min-w-0">
+                <select id="my-voice-sel-${ch.id}" onchange="pickCharacterVoice('${ch.id}', this.value)" class="flex-1 min-w-0 rounded-md border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-700 bg-white">
+                  ${CHAR_VOICE_OPTIONS.map(o => `<option value="${o.v}" ${(ch.voicePick || (ch.refAudioDataUri ? 'clone' : 'ms-MY-OsmanNeural')) === o.v ? 'selected' : ''}>${o.t}</option>`).join('')}
                 </select>
                 <button id="my-voice-btn-${ch.id}" onclick="generateMalaysianVoiceForChar('${ch.id}')" class="px-2.5 py-1 rounded-md bg-[#FC0C97] hover:bg-[#e00985] text-white text-[11px] font-semibold cursor-pointer whitespace-nowrap">
-                  生成大马音
+                  生成声音
                 </button>
               </div>
             </div>
@@ -4658,9 +4654,13 @@ detailed_description:
       const ch = characterVault.find(c => c.id === id);
       if (!ch) return;
       const reader = new FileReader();
+      if (file.size > 10 * 1024 * 1024) { alert('录音太大（超过 10MB）。录 8~15 秒就够了。'); return; }
       reader.onload = function(evt) {
         ch.audioDataUri = evt.target.result;
         ch.audioName = file.name;
+        ch.refAudioDataUri = evt.target.result;
+        ch.refAudioName = file.name;
+        ch.voicePick = 'clone';
         ch.locked = true;
         saveCharactersToStorage();
         renderCharacterVault();
@@ -4679,6 +4679,65 @@ detailed_description:
       } catch (e) {}
     }
 
+    const CHAR_VOICE_OPTIONS = [
+      { v: 'clone', t: '🧬 学我上传的录音（克隆声音和口音）' },
+      { v: 'zh-CN-YunxiNeural', t: '微软 · 华语男声 (Yunxi，中国口音)' },
+      { v: 'zh-CN-XiaoxiaoNeural', t: '微软 · 华语女声 (Xiaoxiao，中国口音)' },
+      { v: 'zh-HK-WanLungNeural', t: '微软 · 广东话男声 (WanLung)' },
+      { v: 'zh-HK-HiuGaaiNeural', t: '微软 · 广东话女声 (HiuGaai)' },
+      { v: 'ms-MY-OsmanNeural', t: '微软 · 马来话男声 (Osman)' },
+      { v: 'ms-MY-YasminNeural', t: '微软 · 马来话女声 (Yasmin)' },
+      { v: 'en-SG-WayneNeural', t: '微软 · 新加坡英文男声 (Wayne)' },
+      { v: 'en-SG-LunaNeural', t: '微软 · 新加坡英文女声 (Luna)' },
+    ];
+
+    function pickCharacterVoice(id, v) {
+      const ch = characterVault.find(c => c.id === id);
+      if (!ch) return;
+      ch.voicePick = v;
+      saveCharactersToStorage();
+    }
+
+    function getModalVoiceCloneUrl() {
+      const base = getActiveModalAccount().cloudBaseUrl || 'https://eekeong--comfy-credit-api.us-east.modal.run';
+      return `${base}/voice_clone`;
+    }
+
+    async function cloneVoiceForChar(ch, textToSpeak, btnEl) {
+      if (!ch.refAudioDataUri) {
+        alert('先按「🎤 上传真人录音」，放一段 8~15 秒、清楚的真人录音（要先得到那个人同意）。');
+        return;
+      }
+      let text = textToSpeak;
+      if (!text) {
+        text = (window.prompt('要用这个声音讲什么？（华语、英文都可以，一次最多 400 字）', '哎呀，今天的茶好好喝啊，你要不要也来一杯？') || '').trim();
+        if (!text) return;
+      }
+      if (btnEl) { btnEl.textContent = '学声音中…（第一次约 1~2 分钟）'; btnEl.disabled = true; }
+      try {
+        const resp = await fetch(getModalVoiceCloneUrl(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ref_audio: ch.refAudioDataUri, text })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.ok) throw new Error(data.error || data.detail || ('HTTP ' + resp.status));
+        ch.audioDataUri = data.audio_base64;
+        ch.audioName = '🧬 ' + text.slice(0, 18) + (text.length > 18 ? '…' : '');
+        ch.locked = true;
+        saveCharactersToStorage();
+        renderCharacterVault();
+        try { if (_previewAudioObj) _previewAudioObj.pause(); _previewAudioObj = new Audio(data.audio_base64); _previewAudioObj.play(); } catch (e) {}
+        const heard = data.heard_text ? `AI 听到录音讲：「${data.heard_text.slice(0, 40)}」。` : '';
+        const cost = data.cost_myr != null ? `用了 ${data.wall_seconds} 秒显卡，约 RM ${data.cost_myr}。` : '';
+        showToast(`✅ 做好了 ${data.seconds} 秒的声音。${heard}${cost}`, 6000);
+      } catch (err) {
+        alert('学声音失败：' + (err.message || err));
+      } finally {
+        if (btnEl) { btnEl.textContent = '生成声音'; btnEl.disabled = false; }
+      }
+    }
+
     async function generateMalaysianVoiceForChar(id) {
       const ch = characterVault.find(c => c.id === id);
       if (!ch) return;
@@ -4691,6 +4750,7 @@ detailed_description:
       const promptText = promptCtrl ? String(promptCtrl.value || '') : '';
       const dlgMatch = promptText.match(/<d>(?:\[[^\]]*\])?\s*([^<]+)<\/d>/i) || promptText.match(/[“"「]([^”"」]+)[”"」]/);
       const textToSpeak = dlgMatch ? dlgMatch[1].trim() : '';
+      if (voice === 'clone') return cloneVoiceForChar(ch, textToSpeak, btnEl);
 
       if (btnEl) {
         btnEl.textContent = '生成中...';
@@ -4707,7 +4767,7 @@ detailed_description:
         const data = await resp.json();
         if (data && data.audio_base64) {
           ch.audioDataUri = data.audio_base64;
-          ch.audioName = selEl?.options[selEl.selectedIndex]?.text || voice;
+          ch.audioName = (selEl?.options[selEl.selectedIndex]?.text || voice) + (textToSpeak ? '' : '（示范句）');
           ch.locked = true;
           saveCharactersToStorage();
           renderCharacterVault();
@@ -4718,10 +4778,10 @@ detailed_description:
           } catch (e) {}
         }
       } catch (err) {
-        alert('生成大马语音失败：' + (err.message || err));
+        alert('生成声音失败：' + (err.message || err));
       } finally {
         if (btnEl) {
-          btnEl.textContent = '生成大马音';
+          btnEl.textContent = '生成声音';
           btnEl.disabled = false;
         }
       }
@@ -4732,7 +4792,7 @@ detailed_description:
       if (!sh) return;
       const text = (sh.dialogue || '').trim() || 'Janganlah macam ni, jom kita pergi pasar malam Kuala Lumpur!';
       const isMalay = /[a-zA-Z]{3,}/.test(text) && !/[\u4e00-\u9fa5]/.test(text);
-      const voice = isMalay ? 'ms-MY-OsmanNeural' : 'zh-SG-WayneNeural';
+      const voice = isMalay ? 'ms-MY-OsmanNeural' : 'zh-CN-YunxiNeural';
       try {
         const ttsUrl = getModalTtsApiUrl();
         const resp = await fetch(ttsUrl, {
@@ -4754,6 +4814,9 @@ detailed_description:
       if (!ch) return;
       ch.audioDataUri = null;
       ch.audioName = null;
+      ch.refAudioDataUri = null;
+      ch.refAudioName = null;
+      if (ch.voicePick === 'clone') ch.voicePick = null;
       saveCharactersToStorage();
       renderCharacterVault();
     }
@@ -6369,7 +6432,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
               <input type="file" accept="image/*" class="hidden" onchange="uploadPipelineItemImage(event, 'shots', ${idx})" />
             </label>
             ${sh.img ? `<button onclick="updatePipelineShotField(${idx}, 'img', '')" class="text-[11px] text-slate-400 hover:text-rose-500 cursor-pointer">拿掉</button>` : ''}
-            <button onclick="previewPipelineShotMalaysianVoice(${idx})" class="ml-auto text-[11px] font-semibold text-[#FC0C97] hover:underline cursor-pointer">试听台词</button>
+            <button onclick="previewPipelineShotMalaysianVoice(${idx})" class="ml-auto text-[11px] font-semibold text-[#FC0C97] hover:underline cursor-pointer" title="用微软的声音念一遍台词，听听长度。成片里的声音是 MiniMax 自己做的，会不一样。">试听台词（微软声音）</button>
           </div>
         </div>`;
       }).join('');

@@ -5562,6 +5562,14 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       live_cinema: 'Photorealistic live-action cinema still, shot on ARRI Alexa Mini LF with 35mm anamorphic lens, natural skin pores, shallow depth of field, dramatic film color grading'
     };
 
+    // 三视图专用画风：要清楚看全身和脸，所以不要电影的模糊背景和暗调
+    const PIPELINE_SHEET_STYLE = {
+      cinective_3d: '3D Pixar/Disney feature animation style, stylized 3D CG character render, soft even studio lighting',
+      anime_sakuga: 'High-end 2D anime game character art, clean cel shading, crisp linework',
+      arcane_cg: 'Arcane Fortiche 2.5D hand-painted character art, painterly texture',
+      live_cinema: 'Photorealistic studio photograph of a real person, natural skin texture, sharp focus from head to toe'
+    };
+
     const PIPELINE_PRESETS = {
       kl_watch: {
         style: 'anime_sakuga',
@@ -6873,8 +6881,9 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
         const desc = String(item.prompt || '').trim().replace(/[.。\s]+$/, '');
         let fullPrompt, w, h;
         if (collection === 'characters') {
-          // 三视图：同一个人，正面 + 侧面 + 背面，全身，灰色背景
-          fullPrompt = `${styleTag}. Character turnaround reference sheet of ONE single character shown three times side by side: front view, side view and back view, full body from head to shoes, standing straight, neutral expression. ${desc}. Plain light grey studio background, even soft lighting, no text, no labels, no extra people.`;
+          // 三视图：同一个人画 3 次 —— 左正面（一定看到脸）、中侧面、右背面，全身，灰色背景
+          const sheetStyle = PIPELINE_SHEET_STYLE[pipelineState.style] || PIPELINE_SHEET_STYLE.cinective_3d;
+          fullPrompt = `${sheetStyle}. Character reference sheet: the SAME person shown three times side by side on one wide image, each full body from head to shoes, standing straight with arms relaxed. LEFT: front view, facing the camera, face clearly visible. MIDDLE: side view, facing right. RIGHT: back view. ${desc}. Identical face, hairstyle, clothes and shoes in all three views. Plain light grey studio background, even soft lighting, no text, no labels, no other people.`;
           w = 1376; h = 768;
         } else {
           const isVertical = pipelineState.ratio === '9:16';
@@ -6889,9 +6898,9 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
         }
         const data = await pipeCallGpuStream({
           prompt: fullPrompt,
-          workflow_type: 'flux_pro',
+          workflow_type: 'z_image',
           workflow_override: {
-            "5": { class_type: 'EmptyLatentImage', inputs: { width: w, height: h, batch_size: 1 } },
+            "5": { class_type: 'EmptySD3LatentImage', inputs: { width: w, height: h, batch_size: 1 } },
             "6": { class_type: 'CLIPTextEncode', inputs: { text: fullPrompt } },
             "3": { class_type: 'KSampler', inputs: { seed: Math.floor(Math.random() * 99999999) } }
           },

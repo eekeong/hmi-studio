@@ -4588,6 +4588,7 @@ detailed_description:
                   <input type="file" accept="audio/*,.mp3,.wav,.m4a" class="hidden" onchange="handleCharacterAudioUpload(event, '${ch.id}')" />
                   <span>🎤 上传真人录音</span>
                 </label>
+                <button onclick="openVoiceRecorder('${ch.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-[#FDF2F8] border border-slate-200 hover:border-[#FC0C97]/40 text-xs font-semibold text-slate-600 hover:text-[#FC0C97] cursor-pointer">🎙️ 当场录音</button>
               `}
               <div class="w-full flex items-center gap-1 min-w-0">
                 <select id="my-voice-sel-${ch.id}" onchange="pickCharacterVoice('${ch.id}', this.value)" class="flex-1 min-w-0 rounded-md border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-700 bg-white">
@@ -4703,9 +4704,160 @@ detailed_description:
       return `${base}/voice_clone`;
     }
 
+    // ===== 🎙️ 当场录音：浏览器麦克风 → 标准 WAV（每个工具都读得到） =====
+    const VREC_MAX_SECS = 20;
+    let _vrec = null;
+
+    function setCharacterRecording(ch, dataUri, name) {
+      ch.audioDataUri = dataUri;
+      ch.audioName = name;
+      ch.refAudioDataUri = dataUri;
+      ch.refAudioName = name;
+      ch.voicePick = 'clone';
+      ch.locked = true;
+      saveCharactersToStorage();
+      renderCharacterVault();
+    }
+
+    function encodeWavFromBuffer(buf, targetRate = 24000) {
+      // 混成单声道 + 降到 24kHz + 16 位 PCM
+      const ch0 = buf.getChannelData(0);
+      const ch1 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : null;
+      const ratio = buf.sampleRate / targetRate;
+      const n = Math.floor(buf.length / ratio);
+      const pcm = new Int16Array(n);
+      for (let i = 0; i < n; i++) {
+        const k = Math.floor(i * ratio);
+        let v = ch1 ? (ch0[k] + ch1[k]) / 2 : ch0[k];
+        v = Math.max(-1, Math.min(1, v));
+        pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
+      }
+      const head = new ArrayBuffer(44), d = new DataView(head);
+      const w = (o, t) => { for (let i = 0; i < t.length; i++) d.setUint8(o + i, t.charCodeAt(i)); };
+      w(0, 'RIFF'); d.setUint32(4, 36 + pcm.byteLength, true); w(8, 'WAVE'); w(12, 'fmt ');
+      d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+      d.setUint32(24, targetRate, true); d.setUint32(28, targetRate * 2, true);
+      d.setUint16(32, 2, true); d.setUint16(34, 16, true); w(36, 'data'); d.setUint32(40, pcm.byteLength, true);
+      return new Blob([head, pcm.buffer], { type: 'audio/wav' });
+    }
+
+    function blobToDataUri(blob) {
+      return new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+    }
+
+    function vrecUI(html) {
+      let m = document.getElementById('vrec-modal');
+      if (!m) {
+        m = document.createElement('div');
+        m.id = 'vrec-modal';
+        m.className = 'fixed inset-0 z-[9000] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4';
+        document.body.appendChild(m);
+      }
+      m.innerHTML = `<div class="w-full max-w-md rounded-2xl bg-[#12141C] border border-white/10 p-6 text-white flex flex-col gap-4 shadow-2xl">${html}</div>`;
+    }
+
+    function openVoiceRecorder(id) {
+      const ch = characterVault.find(c => c.id === id);
+      if (!ch) return;
+      if (!navigator.mediaDevices || !window.MediaRecorder) {
+        alert('这个浏览器不能录音。请用电脑或手机的 Chrome / Safari 最新版，或者改用「🎤 上传真人录音」。');
+        return;
+      }
+      _vrec = { id, chunks: [], rec: null, stream: null, timer: null, secs: 0, wav: null, wavSecs: 0 };
+      vrecUI(`
+        <div class="flex items-center justify-between"><span class="font-extrabold text-base">🎙️ 当场录音</span><button onclick="closeVoiceRecorder()" class="text-slate-400 hover:text-white text-lg cursor-pointer">×</button></div>
+        <div class="text-xs text-slate-300 leading-relaxed">1. 找一个安静的地方，手机或电脑离嘴巴一个手掌远。<br>2. 按红色按钮，用平时讲话的样子读下面这段（或者随便讲），讲 8~15 秒。<br>3. 录别人的声音，要先问他同意。</div>
+        <div class="rounded-xl bg-white/5 border border-white/10 p-3 text-sm leading-relaxed text-slate-100">哎呀，今天的天气真的很热啊！我们等下去吃个午餐，然后去 kopitiam 喝杯冰的，好不好？</div>
+        <div class="flex flex-col items-center gap-2 py-2">
+          <button id="vrec-btn" onclick="toggleVoiceRecording()" class="w-20 h-20 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-sm font-extrabold cursor-pointer shadow-lg">开始</button>
+          <div id="vrec-time" class="font-mono text-sm text-slate-300">0 / ${VREC_MAX_SECS} 秒</div>
+          <div id="vrec-msg" class="text-xs text-slate-400 text-center">按「开始」，浏览器会问你可不可以用麦克风，请按「允许」。</div>
+        </div>
+        <div id="vrec-after" class="hidden flex items-center gap-2">
+          <button onclick="playVoiceRecording()" class="flex-1 px-3 py-2 rounded-xl border border-white/15 hover:border-[#FC0C97] text-xs font-bold cursor-pointer">▶ 试听</button>
+          <button onclick="useVoiceRecording()" class="flex-1 px-3 py-2 rounded-xl bg-[#FC0C97] hover:bg-[#e00985] text-xs font-bold cursor-pointer">✓ 用这段</button>
+        </div>`);
+    }
+
+    function closeVoiceRecorder() {
+      if (_vrec) {
+        clearInterval(_vrec.timer);
+        try { if (_vrec.rec && _vrec.rec.state === 'recording') _vrec.rec.stop(); } catch (e) {}
+        try { _vrec.stream && _vrec.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+      }
+      _vrec = null;
+      const m = document.getElementById('vrec-modal'); if (m) m.remove();
+    }
+
+    async function toggleVoiceRecording() {
+      if (!_vrec) return;
+      const btn = document.getElementById('vrec-btn'), msg = document.getElementById('vrec-msg'), tm = document.getElementById('vrec-time');
+      if (_vrec.rec && _vrec.rec.state === 'recording') { _vrec.rec.stop(); return; }
+      try {
+        _vrec.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      } catch (err) {
+        msg.innerHTML = '<span class="text-rose-400">浏览器不让用麦克风。请按网址左边的 🔒，把「麦克风」改成「允许」，再按一次「开始」。</span>';
+        return;
+      }
+      _vrec.chunks = []; _vrec.secs = 0; _vrec.wav = null;
+      document.getElementById('vrec-after').classList.add('hidden');
+      const rec = new MediaRecorder(_vrec.stream);
+      _vrec.rec = rec;
+      rec.ondataavailable = e => { if (e.data && e.data.size) _vrec && _vrec.chunks.push(e.data); };
+      rec.onstop = async () => {
+        if (!_vrec) return;
+        clearInterval(_vrec.timer);
+        _vrec.stream.getTracks().forEach(t => t.stop());
+        btn.textContent = '重录'; btn.classList.remove('animate-pulse');
+        msg.textContent = '正在整理录音…';
+        try {
+          const raw = new Blob(_vrec.chunks, { type: rec.mimeType || 'audio/webm' });
+          const ac = new (window.AudioContext || window.webkitAudioContext)();
+          const buf = await ac.decodeAudioData(await raw.arrayBuffer());
+          ac.close && ac.close();
+          _vrec.wavSecs = buf.duration;
+          _vrec.wav = encodeWavFromBuffer(buf);
+          const short = buf.duration < 3;
+          msg.innerHTML = short
+            ? `<span class="text-rose-400">只录到 ${buf.duration.toFixed(1)} 秒，太短了。至少 3 秒，最好 8~15 秒。请按红色「重录」。</span>`
+            : `录好了 ${buf.duration.toFixed(1)} 秒。先按「试听」听一下，满意就按「用这段」。`;
+          document.getElementById('vrec-after').classList.remove('hidden');
+        } catch (e) {
+          msg.innerHTML = '<span class="text-rose-400">录音整理失败，请再录一次，或者改用「🎤 上传真人录音」。</span>';
+        }
+      };
+      rec.start(250);
+      btn.textContent = '停止'; btn.classList.add('animate-pulse');
+      msg.textContent = '正在录音…讲完按「停止」。';
+      tm.textContent = `0 / ${VREC_MAX_SECS} 秒`;
+      _vrec.timer = setInterval(() => {
+        if (!_vrec) return;
+        _vrec.secs++;
+        tm.textContent = `${_vrec.secs} / ${VREC_MAX_SECS} 秒`;
+        if (_vrec.secs >= VREC_MAX_SECS && rec.state === 'recording') rec.stop();
+      }, 1000);
+    }
+
+    function playVoiceRecording() {
+      if (!_vrec || !_vrec.wav) return;
+      try { if (_previewAudioObj) _previewAudioObj.pause(); _previewAudioObj = new Audio(URL.createObjectURL(_vrec.wav)); _previewAudioObj.play(); } catch (e) {}
+    }
+
+    async function useVoiceRecording() {
+      if (!_vrec || !_vrec.wav) return;
+      if (_vrec.wavSecs < 3) { alert('录音太短，至少 3 秒。请按红色「重录」。'); return; }
+      const ch = characterVault.find(c => c.id === _vrec.id);
+      const uri = await blobToDataUri(_vrec.wav);
+      const secs = Math.round(_vrec.wavSecs);
+      closeVoiceRecorder();
+      if (!ch) return;
+      setCharacterRecording(ch, uri, `当场录音 ${secs} 秒`);
+      showToast('✅ 录音放好了。选「🧬 学我上传的录音」，再按「生成声音」，就可以用这个声音讲新的话。', 6000);
+    }
+
     async function cloneVoiceForChar(ch, textToSpeak, btnEl) {
       if (!ch.refAudioDataUri) {
-        alert('先按「🎤 上传真人录音」，放一段 8~15 秒、清楚的真人录音（要先得到那个人同意）。');
+        alert('先按「🎙️ 当场录音」或「🎤 上传真人录音」，放一段 8~15 秒、清楚的真人录音（要先得到那个人同意）。');
         return;
       }
       let text = textToSpeak;

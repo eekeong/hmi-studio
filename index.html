@@ -6026,7 +6026,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       film: null
     };
 
-    function loadPipelinePreset(key) {
+    function loadPipelinePreset(key, isStartup) {
       const preset = PIPELINE_PRESETS[key] || PIPELINE_PRESETS.detective;
       pipelineState.presetKey = key;
       pipelineState.autoPreset = false;
@@ -6048,6 +6048,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       if (styleEl) styleEl.value = preset.style;
       if (ratioEl) ratioEl.value = preset.ratio;
       if (engineEl) engineEl.value = preset.engine;
+      if (!isStartup) savePipeConfig();
       if (scriptEl) scriptEl.value = preset.rawScript;
       if (soundEl) soundEl.value = preset.soundscape;
 
@@ -6064,6 +6065,32 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       if (styleEl) pipelineState.style = styleEl.value;
       if (ratioEl) pipelineState.ratio = ratioEl.value;
       if (engineEl) pipelineState.engine = engineEl.value;
+      savePipeConfig();
+      compilePipelineMasterPrompt();
+    }
+
+    // 画风 / 比例 / 引擎：以「画面上看到的选项」为准，并且存起来，刷新网页也不会悄悄变回 3D 卡通
+    const PIPE_CONFIG_KEY = 'hmi_pipe_config';
+    const PIPE_CONFIG_IDS = { style: 'pipe-style-select', ratio: 'pipe-ratio-select', engine: 'pipe-engine-select' };
+    function savePipeConfig() {
+      try { localStorage.setItem(PIPE_CONFIG_KEY, JSON.stringify({ style: pipelineState.style, ratio: pipelineState.ratio, engine: pipelineState.engine })); } catch (e) {}
+    }
+    function pipeSyncConfig() {
+      Object.entries(PIPE_CONFIG_IDS).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (el && el.value) pipelineState[k] = el.value;
+      });
+    }
+    function restorePipeConfig() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(PIPE_CONFIG_KEY) || 'null'); } catch (e) {}
+      if (!saved) return;
+      Object.entries(PIPE_CONFIG_IDS).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el || !saved[k] || ![...el.options].some(o => o.value === saved[k])) return;
+        el.value = saved[k];
+        pipelineState[k] = saved[k];
+      });
       compilePipelineMasterPrompt();
     }
 
@@ -6078,6 +6105,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       const fbEl = document.getElementById('pipe-parse-feedback');
       const scriptEl = document.getElementById('pipe-raw-script');
       const customKey = (document.getElementById('pipe-llm-api-key')?.value || '').trim();
+      pipeSyncConfig();
 
       try {
         if (btn) { btn.disabled = true; btn.textContent = '🤖 真 AI 正在写剧本与分镜...'; }
@@ -6137,6 +6165,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
     }
 
     async function callRealLlmForScriptBreakdown(rawText, apiKey) {
+      pipeSyncConfig();
       const resp = await fetch(`${getActiveCreditBase()}/ai_breakdown`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -6874,6 +6903,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
     async function generateSinglePipelineImage(collection, idx) {
       const item = pipelineState[collection]?.[idx];
       if (!item || collection === 'shots') return;
+      pipeSyncConfig();
       const loadingOverlay = document.getElementById(`pipe-loading-${collection}-${idx}`);
       if (loadingOverlay) { loadingOverlay.classList.remove('hidden'); loadingOverlay.classList.add('flex'); }
       try {
@@ -6966,6 +6996,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
     // ---------- 每一镜的官方格式指令 ----------
     // 图片顺序要跟云端一样：先放镜头自己的第一帧（节点 "1"），再按顺序放 char_ref_1、char_ref_2 ...
     function buildShotH3Package(sh, idx) {
+      pipeSyncConfig();
       const styleTag = PIPELINE_STYLE_TAGS[pipelineState.style] || PIPELINE_STYLE_TAGS.cinective_3d;
       const soundscape = (document.getElementById('pipe-soundscape')?.value || '').trim() || 'Natural ambience of the location.';
       const chars = sh.charIds.map(id => pipelineState.characters.find(c => c.id === id)).filter(Boolean);
@@ -7379,8 +7410,9 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       renderSubTemplatesBar();
       renderDynamicControls();
       selectHistoryItem(0);
-      loadPipelinePreset('sejarah_kedaulatan');
+      loadPipelinePreset('sejarah_kedaulatan', true);
       pipelineState.autoPreset = true;
+      restorePipeConfig();
       try {
         const savedLlmKey = localStorage.getItem('hmi_pipe_llm_key') || '';
         const llmInput = document.getElementById('pipe-llm-api-key');

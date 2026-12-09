@@ -1153,7 +1153,11 @@
     // 给云端「账房」的网址自动带上钥匙
     function withStudioKey(url) {
       if (!isCreditApiUrl(url) || /[?&]key=/.test(url) || !studioAccessKey) return url;
-      return url + (url.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(studioAccessKey);
+      // 钥匙要放在 # 前面（# 后面的东西不会送去云端，例如视频的 #t=0.1）
+      const hashAt = url.indexOf('#');
+      const base = hashAt >= 0 ? url.slice(0, hashAt) : url;
+      const hash = hashAt >= 0 ? url.slice(hashAt) : '';
+      return base + (base.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(studioAccessKey) + hash;
     }
 
     const __rawFetch = window.fetch.bind(window);
@@ -4285,15 +4289,17 @@ detailed_description:
 
           if (knownByFile.has(item.filename)) {
             const existing = knownByFile.get(item.filename);
-            if (item.input_rels && item.input_rels.length > 0) {
+            // 只有真的不一样才更新（以前每 30 秒都当成「有变」，整页重画，慢网络下视频和图永远下载不完）
+            const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+            if (item.input_rels && item.input_rels.length > 0 && !same(existing.assets, inputAssets)) {
               existing.assets = inputAssets;
               changedAny = true;
             }
-            if (item.prompt && !item.prompt.startsWith('云端保险箱持久化作品')) {
+            if (item.prompt && !item.prompt.startsWith('云端保险箱持久化作品') && existing.prompt !== item.prompt) {
               existing.prompt = item.prompt;
               changedAny = true;
             }
-            if (item.params && item.params.length > 0) {
+            if (item.params && item.params.length > 0 && !same(existing.params, item.params)) {
               existing.params = item.params;
               changedAny = true;
             }
@@ -4439,10 +4445,11 @@ detailed_description:
 
       if (filtered.length === 0) {
         container.innerHTML = `<div class="py-12 text-center text-slate-400 text-sm">暂无符合筛选条件的生成记录</div>`;
+        container.dataset.renderedHtml = '';
         return;
       }
 
-      container.innerHTML = filtered.map(({ item, idx }) => {
+      const html = filtered.map(({ item, idx }) => {
         const isVid = item.isVideo || (item.src && (item.src.startsWith('data:video/') || item.src.endsWith('.mp4')));
         const assets = item.assets && item.assets.length > 0 ? item.assets : DEFAULT_USER_ASSETS;
         const params = item.params && item.params.length > 0 ? item.params : ['MiniMax H3', item.ratio || '16:9', item.time || '15s'];
@@ -4523,6 +4530,10 @@ detailed_description:
           </div>
         `;
       }).join('');
+      // 内容一样就不要重画：重画会把正在下载的视频和图丢掉、从头再来
+      if (container.dataset.renderedHtml === html && container.children.length) return;
+      container.innerHTML = html;
+      container.dataset.renderedHtml = html;
       histWatchLazyVideos(container);
     }
 

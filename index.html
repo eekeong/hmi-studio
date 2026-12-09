@@ -1143,9 +1143,20 @@
       if (keyInput) keyInput.value = studioAccessKey;
     }
 
+    // 视频/图片中转站（Cloudflare，新加坡/吉隆坡就近拿货，比直接去美国快很多倍）
+    // 只转这两个云端户口的 /cloud_media；钥匙照样要带
+    const MEDIA_RELAY = 'https://hmi-media.alex-edusuperhero.workers.dev';
+    const MEDIA_RELAY_WORKSPACES = ['eekeong', 'marketing-34917'];
+    function viaMediaRelay(url) {
+      if (typeof url !== 'string') return url;
+      const m = url.match(/^https:\/\/([a-z0-9-]+)--comfy-credit-api\.us-east\.modal\.run\/cloud_media([?#].*)?$/);
+      if (!m || !MEDIA_RELAY_WORKSPACES.includes(m[1])) return url;
+      return `${MEDIA_RELAY}/${m[1]}/cloud_media${m[2] || ''}`;
+    }
+
     function isCreditApiUrl(url) {
       if (typeof url !== 'string' || !url) return false;
-      if (url.includes('comfy-credit-api')) return true;
+      if (url.includes('comfy-credit-api') || url.startsWith(MEDIA_RELAY)) return true;
       try {
         return getModalAccounts().some(a => a.cloudBaseUrl && url.startsWith(a.cloudBaseUrl));
       } catch (e) { return false; }
@@ -1153,6 +1164,7 @@
 
     // 给云端「账房」的网址自动带上钥匙
     function withStudioKey(url) {
+      url = viaMediaRelay(url);
       if (!isCreditApiUrl(url) || /[?&]key=/.test(url) || !studioAccessKey) return url;
       // 钥匙要放在 # 前面（# 后面的东西不会送去云端，例如视频的 #t=0.1）
       const hashAt = url.indexOf('#');

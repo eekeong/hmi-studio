@@ -863,7 +863,10 @@
         <!-- Right 6 Cols -->
         <div class="lg:col-span-6 flex flex-col gap-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-300">完整成片</span>
+            <span class="flex items-center gap-2">
+              <span id="pipe-player-title" class="text-xs font-bold text-slate-300">完整成片</span>
+              <button id="pipe-player-back" onclick="pipePreviewShot(-1)" class="hidden text-[11px] text-[#FC0C97] underline cursor-pointer">← 回完整成片</button>
+            </span>
             <span id="pipe-video-status-badge" class="px-2 py-0.5 rounded bg-white/10 text-xs text-slate-300">就绪</span>
           </div>
 
@@ -7120,7 +7123,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
           error: `<span class="text-rose-300" title="${pipeEsc(v.msg)}">❌ ${pipeEsc((v.msg || '失败').slice(0, 60))}</span>`
         }[v.status] || '';
         const link = v.status === 'done' && v.rel
-          ? `<a href="${mediaBase}${encodeURIComponent(v.rel)}" target="_blank" class="text-[11px] text-slate-300 underline">看</a>` : '';
+          ? `<button onclick="pipePreviewShot(${i})" class="text-[11px] cursor-pointer underline ${pipelineState.previewIdx === i ? 'text-[#FC0C97] font-bold' : 'text-slate-300'}">${pipelineState.previewIdx === i ? '▶ 在看' : '看'}</button>` : '';
         const btn = v.status === 'running' ? ''
           : `<button onclick="runPipelineShots([${i}])" class="text-[11px] font-bold text-[#FC0C97] hover:underline cursor-pointer">${v.status === 'done' ? '重拍' : '拍这一镜'}</button>`;
         return `<div class="flex items-center gap-2 text-xs py-1.5 border-b border-white/5">
@@ -7134,6 +7137,32 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       const joinBtn = document.getElementById('btn-pipe-join');
       if (joinBtn) joinBtn.disabled = !allDone || pipelineState.isJoining;
       updatePipelineCostEstimate();
+    }
+
+    // 在右边的播放器看某一镜（不开新窗口）；i = -1 表示看完整成片
+    function pipePreviewShot(i) {
+      const vidEl = document.getElementById('pipe-final-video');
+      const badgeEl = document.getElementById('pipe-video-status-badge');
+      const titleEl = document.getElementById('pipe-player-title');
+      if (!vidEl) return;
+      let rel = '', label = '';
+      if (i >= 0) {
+        const v = pipelineState.shots[i] && pipelineState.shots[i].video;
+        if (!v || !v.rel) return;
+        rel = v.rel; label = `正在看：镜头 ${i + 1}`;
+      } else if (pipelineState.film && pipelineState.film.rel_path) {
+        rel = pipelineState.film.rel_path; label = '完整成片';
+      } else return;
+      pipelineState.previewIdx = i;
+      vidEl.src = getModalCloudMediaBaseUrl() + encodeURIComponent(rel);
+      vidEl.play().catch(() => {});
+      if (titleEl) titleEl.textContent = label;
+      if (badgeEl) badgeEl.textContent = '载入中…';
+      vidEl.onplaying = () => { if (badgeEl) badgeEl.textContent = i >= 0 ? `镜头 ${i + 1}` : '✅ 成片'; };
+      const backBtn = document.getElementById('pipe-player-back');
+      if (backBtn) backBtn.classList.toggle('hidden', !(i >= 0 && pipelineState.film && pipelineState.film.rel_path));
+      renderPipelineShotProgress();
+      vidEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     // ---------- 顺接：一镜接一镜 ----------
@@ -7370,6 +7399,9 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
         const res = await resp.json();
         if (!res.ok) throw new Error(res.error || `HTTP ${resp.status}`);
         pipelineState.film = res;
+        pipelineState.previewIdx = -1;
+        { const t = document.getElementById('pipe-player-title'); if (t) t.textContent = '完整成片'; }
+        { const b = document.getElementById('pipe-player-back'); if (b) b.classList.add('hidden'); }
         if (vidEl) {
           vidEl.src = getModalCloudMediaBaseUrl() + encodeURIComponent(res.rel_path);
           vidEl.play().catch(() => {});

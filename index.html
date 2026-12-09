@@ -4342,7 +4342,7 @@ detailed_description:
         return `
           <div onclick="selectHistoryItem(${idx})" class="relative aspect-video rounded-lg border ${isSelected ? 'border-[#FC0C97] ring-2 ring-[#FC0C97]/50' : 'border-slate-200 hover:border-[#FC0C97]'} bg-slate-900 overflow-hidden cursor-pointer group">
             ${isVid
-              ? `<video src="${item.src}" muted loop autoplay playsinline class="w-full h-full object-cover"></video><span class="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/75 text-white text-[9px] font-bold">MP4</span>`
+              ? `<video src="${item.src}#t=0.1" muted loop playsinline preload="metadata" onmouseenter="this.play().catch(()=>{})" onmouseleave="this.pause()" class="w-full h-full object-cover"></video><span class="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/75 text-white text-[9px] font-bold">MP4</span>`
               : `<img src="${item.src}" alt="${item.title}" class="w-full h-full object-cover" />`
             }
             <span class="absolute top-1 left-1 px-1.5 py-0.2 rounded bg-black/70 text-white text-[9px] font-semibold truncate max-w-[85%]">#${idx + 1}</span>
@@ -4453,8 +4453,8 @@ detailed_description:
             <!-- Left / Center: Cinema Video / Image Stage -->
             <div class="lg:col-span-8 bg-[#0B0D13] rounded-xl overflow-hidden flex items-center justify-center min-h-[280px] max-h-[420px] border border-white/5 relative">
               ${isVid
-                ? `<video src="${item.src}" controls playsinline preload="metadata" class="w-full h-full max-h-[400px] object-contain"></video>`
-                : `<img src="${item.src}" alt="${item.title}" class="w-full h-full max-h-[400px] object-contain" />`
+                ? `<video data-lazy-src="${item.src}#t=0.1" controls playsinline preload="none" class="hist-lazy-video w-full h-full max-h-[400px] object-contain"></video>`
+                : `<img src="${item.src}" alt="${item.title}" loading="lazy" decoding="async" class="w-full h-full max-h-[400px] object-contain" />`
               }
             </div>
 
@@ -4478,7 +4478,7 @@ detailed_description:
                   <div class="flex items-center gap-2 flex-wrap">
                     ${assets.map((a, aIdx) => `
                       <a href="${a.src}" target="_blank" title="点击查看原图 (${a.label || '素材 ' + (aIdx + 1)})" class="relative w-12 h-12 rounded-lg overflow-hidden border border-white/20 hover:border-[#FC0C97] bg-slate-900 shrink-0">
-                        <img src="${a.src}" class="w-full h-full object-cover" />
+                        <img src="${a.src}" loading="lazy" decoding="async" class="w-full h-full object-cover" />
                         <span class="absolute bottom-0 inset-x-0 bg-black/75 text-[8px] text-center text-white font-bold">${a.label || 'Pic ' + (aIdx + 1)}</span>
                       </a>
                     `).join('')}
@@ -4523,6 +4523,20 @@ detailed_description:
           </div>
         `;
       }).join('');
+      histWatchLazyVideos(container);
+    }
+
+    // 作品历史的视频：滑到眼前才开始下载（以前全部一起下载，网络慢时每一个都卡住）
+    let _histVideoObserver = null;
+    function histWatchLazyVideos(root) {
+      const vids = root.querySelectorAll('video.hist-lazy-video[data-lazy-src]');
+      const load = (v) => { if (!v.dataset.lazySrc) return; v.preload = 'metadata'; v.src = v.dataset.lazySrc; delete v.dataset.lazySrc; };
+      if (!('IntersectionObserver' in window)) { vids.forEach(load); return; }
+      if (_histVideoObserver) _histVideoObserver.disconnect();
+      _histVideoObserver = new IntersectionObserver((entries) => {
+        entries.forEach(en => { if (en.isIntersecting) { load(en.target); _histVideoObserver.unobserve(en.target); } });
+      }, { rootMargin: '200px 0px' });
+      vids.forEach(v => _histVideoObserver.observe(v));
     }
 
     function copyHistoryPrompt(idx) {
@@ -6097,6 +6111,99 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       compilePipelineMasterPrompt();
     }
 
+    // ---------- 流水线自动存档：做到一半刷新网页，也能回到原本那一步 ----------
+    // 存在这台电脑的浏览器里（IndexedDB，装得下三视图大图），不上传到任何地方
+    const PIPE_WORK_DB = 'hmi_pipe_work', PIPE_WORK_KEY = 'current';
+    let _pipeWorkRestored = false, _pipeWorkSig = '';
+    function pipeWorkDb() {
+      return new Promise((res, rej) => {
+        const r = indexedDB.open(PIPE_WORK_DB, 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+    }
+    async function pipeWorkPut(val) {
+      const db = await pipeWorkDb();
+      await new Promise((res, rej) => {
+        const tx = db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').put(val, PIPE_WORK_KEY);
+        tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+      });
+      db.close();
+    }
+    async function pipeWorkGet() {
+      const db = await pipeWorkDb();
+      const val = await new Promise((res, rej) => {
+        const r = db.transaction('kv', 'readonly').objectStore('kv').get(PIPE_WORK_KEY);
+        r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      });
+      db.close();
+      return val;
+    }
+    function pipeWorkSnapshot() {
+      const P = pipelineState;
+      const val = (id) => (document.getElementById(id) || {}).value || '';
+      return {
+        v: 1, savedAt: Date.now(),
+        mode: P.mode, page: P.page, skipScript: !!P.skipScript, chain: !!P.chain,
+        presetKey: P.presetKey, style: P.style, ratio: P.ratio, engine: P.engine,
+        characters: P.characters, scenes: P.scenes, shots: P.shots, film: P.film,
+        rawScript: val('pipe-raw-script'), idea: val('pipe-one-line-idea'), soundscape: val('pipe-soundscape')
+      };
+    }
+    async function pipeWorkAutoSave() {
+      if (!_pipeWorkRestored || pipelineState.autoPreset || !pipelineState.mode) return;
+      try {
+        const snap = pipeWorkSnapshot();
+        // 大图只比长度，免得每次都比几 MB 的文字
+        const sig = JSON.stringify(snap, (k, v) => (k === 'savedAt' ? 0 : (typeof v === 'string' && v.length > 2000 ? v.length + ':' + v.slice(-40) : v)));
+        if (sig === _pipeWorkSig) return;
+        await pipeWorkPut(JSON.parse(JSON.stringify(snap)));
+        _pipeWorkSig = sig;
+      } catch (e) { console.warn('pipe autosave', e); }
+    }
+    async function pipeWorkRestore() {
+      let snap = null;
+      try { snap = await pipeWorkGet(); } catch (e) {}
+      try {
+        if (!snap || snap.v !== 1 || !snap.mode) return false;
+        const P = pipelineState;
+        P.autoPreset = false;
+        Object.assign(P, {
+          mode: snap.mode, page: typeof snap.page === 'number' ? snap.page : 1, skipScript: !!snap.skipScript, chain: !!snap.chain,
+          presetKey: snap.presetKey || P.presetKey,
+          characters: snap.characters || [], scenes: snap.scenes || [], shots: snap.shots || [], film: snap.film || null
+        });
+        ['style', 'ratio', 'engine'].forEach(k => {
+          const el = document.getElementById(PIPE_CONFIG_IDS[k]);
+          if (snap[k] && el && [...el.options].some(o => o.value === snap[k])) { el.value = snap[k]; P[k] = snap[k]; }
+        });
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el && typeof v === 'string') el.value = v; };
+        setVal('pipe-raw-script', snap.rawScript); setVal('pipe-one-line-idea', snap.idea); setVal('pipe-soundscape', snap.soundscape);
+        // 存的时候已经是整理好的镜头，不要再整理（整理会把「在拍」的状态洗掉）
+        // 刷新时还在拍的镜头：网页已经断开，云端可能已经拍好了 → 去「作品历史」找
+        (P.shots || []).forEach(sh => {
+          if (sh.video && sh.video.status === 'running') sh.video = { status: 'idle', note: '刷新时还在拍，拍好的会在「作品历史」' };
+        });
+        renderAllPipelineCards();
+        renderPipelineShotProgress();
+        if (P.film && P.film.rel_path) {
+          const vidEl = document.getElementById('pipe-final-video');
+          if (vidEl) vidEl.src = getModalCloudMediaBaseUrl() + encodeURIComponent(P.film.rel_path);
+        }
+        compilePipelineMasterPrompt();
+        return true;
+      } catch (e) {
+        console.warn('pipe restore', e);
+        return false;
+      } finally {
+        _pipeWorkRestored = true;
+      }
+    }
+    setInterval(pipeWorkAutoSave, 3000);
+    window.addEventListener('beforeunload', () => { pipeWorkAutoSave(); });
+
     async function expandOneLineIdeaToScript() {
       const ideaInput = document.getElementById('pipe-one-line-idea');
       const idea = (ideaInput?.value || '').trim();
@@ -7445,6 +7552,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       loadPipelinePreset('sejarah_kedaulatan', true);
       pipelineState.autoPreset = true;
       restorePipeConfig();
+      const pipeRestoreP = pipeWorkRestore();
       try {
         const savedLlmKey = localStorage.getItem('hmi_pipe_llm_key') || '';
         const llmInput = document.getElementById('pipe-llm-api-key');
@@ -7456,8 +7564,11 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       initModalAccountManager();
       fetchModalLiveCredits(false);
       syncCloudHistoryFromModal();
-      applyRouteFromUrl();
-      _routeReady = true;
+      // 先等流水线存档读回来，再照网址去那一页（不然会先跳去范本）
+      pipeRestoreP.finally(() => {
+        applyRouteFromUrl();
+        _routeReady = true;
+      });
     });
   </script>
 </body>

@@ -6357,6 +6357,16 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       { key: 'static', label: '固定机位 (Static)', en: 'The camera stays still.' },
       { key: 'handheld', label: '手持跟拍 (Handheld)', en: 'A handheld camera follows the action.' }
     ];
+    // 镜头远近：MiniMax 不会自己挑，没写就常常拍远景，脸变小变糊
+    const PIPE_SIZES = [
+      { key: 'close', label: '近景（头和肩膀）', en: 'Close-up shot: head and shoulders fill the frame, face sharp and detailed.' },
+      { key: 'medium', label: '中景（腰以上）', en: 'Medium shot from the waist up: faces large, sharp and detailed.' },
+      { key: 'full', label: '全身', en: 'Full shot: whole bodies fill most of the frame height, faces still clear.' },
+      { key: 'wide', label: '远景（看整个地方）', en: 'Wide shot showing the whole place.' }
+    ];
+    function pipeSize(val) {
+      return PIPE_SIZES.find(z => z.key === val || z.label === val) || PIPE_SIZES[1];
+    }
     const PIPE_LANGS = [
       { key: 'Chinese', label: '华语' },
       { key: 'Malay', label: 'Malay' },
@@ -6417,6 +6427,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
         sceneId,
         dur,
         camera: pipeCamera(sh.camera).label,
+        size: pipeSize(sh.size).key,
         prompt: String(sh.prompt || sh.action || '').trim(),
         speakerId,
         dialogue,
@@ -6461,7 +6472,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       const soundEl = document.getElementById('pipe-soundscape');
       if (soundEl) soundEl.value = aiData.soundscape || 'Natural ambience of the location, soft room tone.';
       pipelineState.shots = shots.map((sh, i) => normalizePipelineShot({
-        chars: sh.chars, scene: sh.scene, duration: sh.duration, camera: sh.camera,
+        chars: sh.chars, scene: sh.scene, duration: sh.duration, camera: sh.camera, size: sh.size,
         action: sh.action || sh.prompt, speaker: typeof sh.speaker === 'number' ? sh.speaker : parseInt(sh.speaker, 10) || 0,
         dialogue: sh.dialogue, lang: sh.lang, actionBefore: sh.action_before || ''
       }, i));
@@ -7108,7 +7119,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
         return pipelineState.characters[g - 1]?.name || 'a person';
       }).trim().replace(/\s+/g, ' ').replace(/^(The|A|An)\b/, m => m.toLowerCase());
       const cam = pipeCamera(sh.camera).en;
-      let line = `[Shot 1] ${scene ? `In <Subject ${sceneSub}>, ` : ''}${action}${/[.!?。]$/.test(action) ? '' : '.'} ${cam}`;
+      let line = `[Shot 1] ${pipeSize(sh.size).en} ${scene ? `In <Subject ${sceneSub}>, ` : ''}${action}${/[.!?。]$/.test(action) ? '' : '.'} ${cam}`;
       const speaker = chars.find(c => c.id === sh.speakerId);
       if (speaker && sh.dialogue.trim()) {
         let voice = (speaker.voice || '').trim().replace(/\.$/, '') || 'natural speaking voice';
@@ -7283,6 +7294,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       const d = String(sh.dialogue || '').trim();
       if (d) {
         if (!sh.speakerId) out.push('有台词，但没选谁说');
+        if (sh.size === 'wide') out.push('远景里有人讲话：人会很小、脸会糊，改「中景」比较好');
         if ((sh.lang === 'Chinese' || sh.lang === 'Cantonese') && /[A-Za-z]{2,}/.test(d.replace(/\b(lah|leh|lor|meh|ah|wor)\b/gi, ''))) out.push('华语台词夹了英文 / 马来文：声音会不稳。一句只用一种话');
         if (/\d/.test(d)) out.push('台词有数字：写成念出来的字（例如：六月二十一号）');
         const len = /[一-龥]/.test(d) ? d.replace(/\s/g, '').length : d.split(/\s+/).length * 1.6;
@@ -7330,6 +7342,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
           }).join('') || '<span class="text-[11px] text-slate-500">还没有角色</span>'}</div>
           <div class="grid grid-cols-2 gap-1.5">
             <select aria-label="场景" onchange="updatePipelineShotField(${i}, 'sceneId', this.value)" class="${sl}">${P.scenes.map(s => `<option value="${s.id}" ${sh.sceneId === s.id ? 'selected' : ''}>场景：${pipeEsc(s.name)}</option>`).join('')}</select>
+            <select aria-label="镜头远近" onchange="updatePipelineShotField(${i}, 'size', this.value)" class="${sl}">${PIPE_SIZES.map(z => `<option value="${z.key}" ${sh.size === z.key ? 'selected' : ''}>${z.label}</option>`).join('')}</select>
             <select aria-label="镜头运动" onchange="updatePipelineShotField(${i}, 'camera', this.value)" class="${sl}">${PIPE_CAMERAS.map(c => `<option value="${c.label}" ${sh.camera === c.label ? 'selected' : ''}>${c.label}</option>`).join('')}</select>
             <select aria-label="谁说话" onchange="updatePipelineShotField(${i}, 'speakerId', this.value)" class="${sl}"><option value="">没人说话</option>${chars.map(c => `<option value="${c.id}" ${sh.speakerId === c.id ? 'selected' : ''}>${pipeEsc(c.name)} 说</option>`).join('')}</select>
             <div class="grid grid-cols-2 gap-1.5">
@@ -7344,7 +7357,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
           <div class="flex items-center gap-2 min-w-0">
             <input type="checkbox" ${sh.checked ? 'checked' : ''} onclick="event.stopPropagation()" onchange="pipeShotCheck(${i}, this.checked)" aria-label="打勾：镜头 ${i + 1}" class="w-4 h-4 accent-[#FC0C97] cursor-pointer" />
             <span class="text-sm font-extrabold whitespace-nowrap">镜头 ${i + 1}</span>
-            <span class="text-[11px] text-slate-400 truncate">${sh.dur} 秒 · ${pipeEsc(scene ? scene.name : '没有场景')}</span>
+            <span class="text-[11px] text-slate-400 truncate">${pipeSize(sh.size).label.replace(/（.*$/, '')} · ${sh.dur} 秒 · ${pipeEsc(scene ? scene.name : '没有场景')}</span>
             ${warns.length ? `<span class="px-1.5 py-0.5 rounded bg-amber-300/15 text-amber-300 text-[10px] font-bold whitespace-nowrap">${warns.length} 个提醒</span>` : ''}
             ${(sh.promptOverride || '').trim() ? '<span class="px-1.5 py-0.5 rounded bg-sky-300/15 text-sky-300 text-[10px] font-bold whitespace-nowrap">已手改</span>' : ''}
             ${sh.actionBefore && sh.actionBefore.trim() !== (sh.prompt || '').trim() ? '<span class="px-1.5 py-0.5 rounded bg-violet-300/15 text-violet-300 text-[10px] font-bold whitespace-nowrap">AI 改过</span>' : ''}
@@ -7722,7 +7735,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       panel.innerHTML = `<div class="flex flex-col gap-4">
           <div class="flex items-center gap-2">
             <span class="text-sm font-extrabold text-white">镜头 ${i + 1}</span>
-            <span class="text-[11px] text-slate-400">${sh.dur} 秒 · 约 RM ${pipeShotRm(sh)}</span>
+            <span class="text-[11px] text-slate-400">${pipeSize(sh.size).label.replace(/（.*$/, '')} · ${sh.dur} 秒 · 约 RM ${pipeShotRm(sh)}</span>
             <span id="pipe-cv-p-status" class="ml-auto text-[11px]">${pipeShotStatus(sh)}</span>
           </div>
 
@@ -7759,6 +7772,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
               <button onclick="pipeShotRestoreAction(${i})" class="mt-1.5 px-2.5 py-1 rounded-lg border border-violet-300/40 hover:border-violet-300 text-[11px] font-semibold cursor-pointer">恢复原本</button>
             </div>` : ''}
             <div class="grid grid-cols-2 gap-1.5 mt-1.5">
+              <div class="col-span-2"><select aria-label="镜头远近" onchange="updatePipelineShotField(${i}, 'size', this.value)" class="${inp}">${PIPE_SIZES.map(z => `<option value="${z.key}" ${sh.size === z.key ? 'selected' : ''}>${z.label}</option>`).join('')}</select><div class="text-[10px] text-slate-500 mt-0.5">有人讲话用「中景」或「近景」，脸才清楚。远景人会很小、脸会糊。</div></div>
               <select aria-label="镜头运动" onchange="updatePipelineShotField(${i}, 'camera', this.value)" class="${inp}">${PIPE_CAMERAS.map(c => `<option value="${c.label}" ${sh.camera === c.label ? 'selected' : ''}>${c.label}</option>`).join('')}</select>
               <select aria-label="秒数" onchange="updatePipelineShotField(${i}, 'dur', parseInt(this.value, 10)); renderPipeCvPanel()" class="${inp}"><option value="5" ${sh.dur === 5 ? 'selected' : ''}>5 秒</option><option value="10" ${sh.dur === 10 ? 'selected' : ''}>10 秒</option></select>
             </div>

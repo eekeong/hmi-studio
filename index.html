@@ -612,12 +612,17 @@
             <span class="text-xs text-slate-500 leading-relaxed">用你自己的三视图和场景图。有剧本就贴，没有也可以，自己一行写一镜。</span>
           </button>
         </div>
-        <a href="guide.html#film" target="_blank" rel="noopener" class="text-xs font-bold text-[#FC0C97] hover:underline self-start">第一次用？看 7 步教学</a>
+        <div class="flex flex-wrap items-center gap-4">
+          <a href="guide.html#film" target="_blank" rel="noopener" class="text-xs font-bold text-[#FC0C97] hover:underline">第一次用？看 7 步教学</a>
+          <button onclick="pipeWorkImportPick()" class="text-xs font-bold text-slate-500 hover:text-[#FC0C97] cursor-pointer">📂 打开之前存的分镜文件</button>
+        </div>
       </div>
 
       <!-- 步骤条 -->
       <div id="pipe-stepbar" class="items-center gap-3" style="display:none">
         <div id="pipe-stepbar-items" class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-2"></div>
+        <button onclick="pipeWorkExport()" title="把这整份分镜（角色、场景、镜头、拍好的视频）存成一个文件，可以拿去别的网址或别的电脑打开" class="px-3 py-2 rounded-lg border border-slate-200 hover:border-[#FC0C97] text-xs font-semibold text-slate-600 hover:text-[#FC0C97] cursor-pointer whitespace-nowrap">💾 存成文件</button>
+        <button onclick="pipeWorkImportPick()" title="打开之前存的分镜文件" class="px-3 py-2 rounded-lg border border-slate-200 hover:border-[#FC0C97] text-xs font-semibold text-slate-600 hover:text-[#FC0C97] cursor-pointer whitespace-nowrap">📂 打开文件</button>
         <button onclick="pipeShowStart()" class="px-3 py-2 rounded-lg border border-slate-200 hover:border-[#FC0C97] text-xs font-semibold text-slate-600 hover:text-[#FC0C97] cursor-pointer whitespace-nowrap">↺ 重新选</button>
       </div>
 
@@ -6200,7 +6205,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       };
     }
     async function pipeWorkAutoSave() {
-      if (!_pipeWorkRestored || pipelineState.autoPreset || !pipelineState.mode) return;
+      if (_pipeWorkImporting || !_pipeWorkRestored || pipelineState.autoPreset || !pipelineState.mode) return;
       try {
         const snap = pipeWorkSnapshot();
         // 大图只比长度，免得每次都比几 MB 的文字
@@ -6253,6 +6258,43 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       } finally {
         _pipeWorkRestored = true;
       }
+    }
+    // 自动存档只存在「这个网址 + 这个浏览器」：换网址（练习版 / 真网站）或换电脑就看不到 → 用文件搬
+    let _pipeWorkImporting = false;
+    function pipeWorkExport() {
+      const P = pipelineState;
+      if (!P.mode || !(P.shots || []).length) { alert('现在还没有分镜可以存。'); return; }
+      const snap = pipeWorkSnapshot();
+      const d = new Date(), pad = n => String(n).padStart(2, '0');
+      const name = `HMI分镜_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}_${P.shots.length}镜.json`;
+      const url = URL.createObjectURL(new Blob([JSON.stringify(snap)], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+    function pipeWorkImportPick() {
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = '.json,application/json';
+      inp.onchange = async () => {
+        const f = inp.files && inp.files[0];
+        if (!f) return;
+        let snap = null;
+        try { snap = JSON.parse(await f.text()); } catch (e) {}
+        if (!snap || snap.v !== 1 || !snap.mode || !Array.isArray(snap.shots)) { alert('这个文件不是分镜文件，打不开。'); return; }
+        const now = pipelineState.autoPreset ? 0 : (pipelineState.shots || []).length;
+        const when = snap.savedAt ? new Date(snap.savedAt).toLocaleString() : '不知道时间';
+        const msg = `打开「${f.name}」？\n里面有 ${snap.shots.length} 镜，存于 ${when}。` + (now ? `\n\n注意：现在画面上的 ${now} 镜会被换掉。想留着的话，先按「取消」，再按「💾 存成文件」。` : '');
+        if (!confirm(msg)) return;
+        try {
+          _pipeWorkImporting = true;
+          await pipeWorkPut(snap);
+          location.reload();
+        } catch (e) {
+          _pipeWorkImporting = false;
+          alert('打不开：' + (e && e.message || e));
+        }
+      };
+      inp.click();
     }
     setInterval(pipeWorkAutoSave, 3000);
     window.addEventListener('beforeunload', () => { pipeWorkAutoSave(); });

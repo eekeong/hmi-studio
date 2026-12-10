@@ -6240,6 +6240,8 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
           sh.versions = pipeMigrateVersions(sh);
           if (typeof sh.pick !== 'number' || sh.pick >= sh.versions.length) sh.pick = sh.versions.length - 1;
           if (typeof sh.promptOverride !== 'string') sh.promptOverride = '';
+          sh.size = pipeSize(sh.size).key;
+          if (typeof sh.actionBefore !== 'string') sh.actionBefore = '';
         });
         P.chain = false;
         if (P.page > 3) P.page = 3;
@@ -6390,21 +6392,21 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
 
     // ---------- 分镜板：数据整理 ----------
     const PIPE_CAMERAS = [
-      { key: 'dolly_in', label: '缓慢推镜 (Dolly In)', en: 'The camera slowly dollies in.' },
-      { key: 'dolly_out', label: '缓慢拉远 (Dolly Out)', en: 'The camera slowly pulls back.' },
-      { key: 'pan_left', label: '向左摇镜 (Pan Left)', en: 'The camera pans slowly to the left.' },
-      { key: 'pan_right', label: '向右摇镜 (Pan Right)', en: 'The camera pans slowly to the right.' },
-      { key: 'orbit', label: '环绕运镜 (Orbit)', en: 'The camera slowly orbits around the subjects.' },
-      { key: 'zoom_in', label: '戏剧性变焦推进 (Zoom In)', en: 'The camera zooms in dramatically.' },
-      { key: 'static', label: '固定机位 (Static)', en: 'The camera stays still.' },
-      { key: 'handheld', label: '手持跟拍 (Handheld)', en: 'A handheld camera follows the action.' }
+      { key: 'dolly_in', label: '缓慢推镜 (Dolly In)', en: 'The camera pushes in with small amplitude at slow speed.' },
+      { key: 'dolly_out', label: '缓慢拉远 (Dolly Out)', en: 'The camera pulls out with small amplitude at slow speed.' },
+      { key: 'pan_left', label: '向左摇镜 (Pan Left)', en: 'The camera pans left with small amplitude at slow speed.' },
+      { key: 'pan_right', label: '向右摇镜 (Pan Right)', en: 'The camera pans right with small amplitude at slow speed.' },
+      { key: 'orbit', label: '环绕运镜 (Orbit)', en: 'The camera moves in an arc shot around the subjects at slow speed.' },
+      { key: 'zoom_in', label: '戏剧性变焦推进 (Zoom In)', en: 'The camera zooms in with large amplitude at fast speed.' },
+      { key: 'static', label: '固定机位 (Static)', en: 'The camera holds a static shot.' },
+      { key: 'handheld', label: '手持跟拍 (Handheld)', en: 'A handheld tracking shot follows the action and shakes slightly.' }
     ];
     // 镜头远近：MiniMax 不会自己挑，没写就常常拍远景，脸变小变糊
     const PIPE_SIZES = [
-      { key: 'close', label: '近景（头和肩膀）', en: 'Close-up shot: head and shoulders fill the frame, face sharp and detailed.' },
-      { key: 'medium', label: '中景（腰以上）', en: 'Medium shot from the waist up: faces large, sharp and detailed.' },
-      { key: 'full', label: '全身', en: 'Full shot: whole bodies fill most of the frame height, faces still clear.' },
-      { key: 'wide', label: '远景（看整个地方）', en: 'Wide shot showing the whole place.' }
+      { key: 'close', label: '近景（头和肩膀）', en: 'close-up with head and shoulders filling the frame, faces sharp and detailed' },
+      { key: 'medium', label: '中景（腰以上）', en: 'medium shot from the waist up, faces large, sharp and detailed' },
+      { key: 'full', label: '全身', en: 'full shot with whole bodies filling most of the frame height, faces still clear' },
+      { key: 'wide', label: '远景（看整个地方）', en: 'wide shot showing the whole place' }
     ];
     function pipeSize(val) {
       return PIPE_SIZES.find(z => z.key === val || z.label === val) || PIPE_SIZES[1];
@@ -6480,6 +6482,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
         pick: typeof sh.pick === 'number' ? sh.pick : -1,
         promptOverride: typeof sh.promptOverride === 'string' ? sh.promptOverride : '',
         actionBefore: typeof sh.actionBefore === 'string' ? sh.actionBefore : '',
+        h3: sh.h3 && typeof sh.h3 === 'object' ? sh.h3 : null,
         checked: !!sh.checked,
         open: !!sh.open,
         stale: !!sh.stale
@@ -7104,9 +7107,11 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
 
     // ---------- 每一镜的官方格式指令 ----------
     // 图片顺序要跟云端一样：先放镜头自己的第一帧（节点 "1"），再按顺序放 char_ref_1、char_ref_2 ...
+    // 照 MiniMax 官方 H3 说明书（github.com/MiniMax-AI/MiniMax-H3 → skills/h3-prompt-writing/references/ref-en.txt）
+    // 用参考图拍 = Ref2VA，六段：subject_definitions / summary / retention_analysis / detailed_description / overall_soundscape / non_diegetic_music
     function buildShotH3Package(sh, idx) {
       pipeSyncConfig();
-      const styleTag = PIPELINE_STYLE_TAGS[pipelineState.style] || PIPELINE_STYLE_TAGS.cinective_3d;
+      const styleTag = (PIPELINE_STYLE_TAGS[pipelineState.style] || PIPELINE_STYLE_TAGS.cinective_3d).replace(/,?\s*(ultra-detailed\s*)?8k/gi, '').trim().replace(/\.$/, '');
       const soundscape = (document.getElementById('pipe-soundscape')?.value || '').trim() || 'Natural ambience of the location.';
       const chars = sh.charIds.map(id => pipelineState.characters.find(c => c.id === id)).filter(Boolean);
       const scene = pipelineState.scenes.find(s => s.id === sh.sceneId) || pipelineState.scenes[0];
@@ -7115,7 +7120,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       const firstImg = sh.img || sh.chainImg || '';
       if (firstImg) { imagesByNode['1'] = firstImg; pic = 1; }
       let refN = 0;
-      const defs = [];
+      const defs = [], keep = [], subjects = [], pictureLabels = firstImg ? [1] : [];
       const localSub = {};
       const frontKeys = [];
       chars.forEach((c, j) => {
@@ -7129,11 +7134,14 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
           .replace(/,?\s*\bfront,?\s*side,?\s*(and\s*)?back( views?)?\b/gi, '')
           .replace(/三视图|设定图/g, '')
           .replace(/^[\s,.;:]+|[\s,;:]+$/g, '').replace(/\s*,\s*,/g, ',').replace(/\s{2,}/g, ' ').replace(/\.$/, '');
+        subjects.push({ label: `<Subject ${sub}>`, name: c.name, kind: 'person', look });
         if (c.img) {
           refN++; pic++;
           imagesByNode[`char_ref_${refN}`] = c.img;
           frontKeys.push(`char_ref_${refN}`);  // 三视图只送左边的正面（送整张会变出两个同样的人）
-          defs.push(`<Subject ${sub}> is ${c.name}. <Picture ${pic}> is a front full-body photo of ${c.name}, used only for face and clothing details${look ? `: ${look}` : ''}.`);
+          pictureLabels.push(pic);
+          defs.push(`<Subject ${sub}> is ${c.name}, the person in <Picture ${pic}> (a front full-body reference used only for face, hairstyle and clothing)${look ? `: ${look}` : ''}.`);
+          keep.push(`<Subject ${sub}> (appears in [Shot 1]): fully_preserved - ${c.name}'s face, hairstyle, body shape and clothing are retained.`);
         } else {
           defs.push(`<Subject ${sub}> is ${c.name}${look ? `: ${look}` : ''}.`);
         }
@@ -7143,57 +7151,120 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
         // 场景图是空景；拍片时人会在里面，所以把「没有人 / 空的」这些字拿掉
         const sdesc = (scene.prompt || '').trim().replace(/\.$/, '')
           .replace(/,?\s*\b(no|without)\s+(people|person|humans?|characters?|figures?)\b/gi, '')
-          .replace(/^(an?\s+)?empty\s+/i, '').replace(/\s{2,}/g, ' ').trim();
+          .replace(/^(an?\s+)?empty\s+/i, '')
+          .replace(/,?\s*\b(small\s+|tiny\s+)?(paper\s+|printed\s+|name\s+)?(labels?|signs?|signage|captions?|lettering|writing|text)\b/gi, '')  // 视频 AI 写字会变乱码
+          .replace(/\s{2,}/g, ' ').trim();
+        subjects.push({ label: `<Subject ${sceneSub}>`, name: scene.name, kind: 'environment', look: sdesc });
         if (scene.img) {
           refN++; pic++;
           imagesByNode[`char_ref_${refN}`] = scene.img;
+          pictureLabels.push(pic);
           defs.push(`<Subject ${sceneSub}> is the ${scene.name} environment in <Picture ${pic}>${sdesc ? `: ${sdesc}` : ''}.`);
+          keep.push(`<Subject ${sceneSub}> (appears in [Shot 1]): fully_preserved - the layout, props, colours and lighting of the environment are retained.`);
         } else {
           defs.push(`<Subject ${sceneSub}> is the ${scene.name} environment${sdesc ? `: ${sdesc}` : ''}.`);
         }
       }
-      if (firstImg) defs.push(`<Picture 1> is the key reference of [Shot 1]: it shows who is in the shot, where each person stands and what they wear in this place. Keep its layout and exactly this number of people.`);
+      if (firstImg) {
+        defs.push(`<Picture 1> is a storyboard reference for [Shot 1], defining the viewpoint, where each person stands, how many people there are and what they wear in this place.`);
+        keep.push(`<Picture 1> ([Shot 1] storyboard reference): partially_preserved - the viewpoint, subject placement, number of people and clothing are kept; the movement follows the description.`);
+      }
 
       // 把全局角色号 <Subject 3> 换成这一镜里的号；不在这一镜的角色直接写名字
       const action = (sh.prompt || '').replace(/<Subject\s*(\d+)>/gi, (m, n) => {
         const g = parseInt(n, 10);
         if (localSub[g]) return `<Subject ${localSub[g]}>`;
         return pipelineState.characters[g - 1]?.name || 'a person';
-      }).trim().replace(/\s+/g, ' ').replace(/^(The|A|An)\b/, m => m.toLowerCase());
+      }).trim().replace(/\s+/g, ' ').replace(/[.!?。]+$/, '');
+      const size = pipeSize(sh.size).en;
       const cam = pipeCamera(sh.camera).en;
-      let line = `[Shot 1] ${pipeSize(sh.size).en} ${scene ? `In <Subject ${sceneSub}>, ` : ''}${action}${/[.!?。]$/.test(action) ? '' : '.'} ${cam}`;
       const speaker = chars.find(c => c.id === sh.speakerId);
-      if (speaker && sh.dialogue.trim()) {
-        let voice = (speaker.voice || '').trim().replace(/\.$/, '') || 'natural speaking voice';
+      const dialogue = (sh.dialogue || '').trim();
+      const spkLabel = speaker && dialogue ? `<Subject ${localSub[pipelineState.characters.indexOf(speaker) + 1]}>` : '';
+      let voice = '';
+      if (spkLabel) {
+        voice = (speaker.voice || '').trim().replace(/\.$/, '') || 'natural speaking voice';
         voice = voice.charAt(0).toLowerCase() + voice.slice(1);
         if (!/voice/i.test(voice)) voice += ' voice';
         if (!/^(a|an|the)\s/i.test(voice)) voice = (/^[aeiou]/i.test(voice) ? 'an ' : 'a ') + voice;
-        line += ` <Subject ${localSub[pipelineState.characters.indexOf(speaker) + 1]}> (S1) says with ${voice}, <d>[${sh.lang || 'Chinese'}] ${sh.dialogue.trim()}</d> Then closes the mouth.`;
-      } else {
-        line += ' Nobody speaks in this shot.';
       }
-      const prompt = [
-        'subject_definitions:',
-        ...defs,
-        '',
-        'integrated_multimodal_description:',
-        `The video uses a ${styleTag.replace(/,?\s*(ultra-detailed\s*)?8k/gi, '')} look.`,
-        line,
-        '',
-        'overall_soundscape:',
-        soundscape,
-        '',
-        'non_diegetic_music:',
-        'none'
+      const lang = sh.lang || 'Chinese';
+
+      // 交给 AI 的资料（也是「有没有变」的记号：一变就要重新写）
+      const brief = {
+        duration_seconds: sh.dur,
+        style: styleTag,
+        shot_size: size,
+        camera: cam,
+        subject_labels: subjects.map((x, k) => k + 1),
+        picture_labels: pictureLabels,
+        subjects,
+        place: scene ? `<Subject ${sceneSub}>` : '',
+        storyboard_picture: firstImg ? '<Picture 1>' : '',
+        action: action.replace(/^(The|A|An)\b/, m => m.toLowerCase()),
+        speaker: spkLabel,
+        voice,
+        lang,
+        dialogue: spkLabel ? dialogue : ''
+      };
+
+      // 简单版（AI 写不成时用）：也照官方六段，每个人都给小动作，免得僵住
+      const others = chars.filter(c => c !== speaker).map(c => `<Subject ${localSub[pipelineState.characters.indexOf(c) + 1]}>`);
+      let line = `[Shot 1] The shot is a ${size}${scene ? `, set in <Subject ${sceneSub}>` : ''}. ${brief.action.charAt(0).toUpperCase() + brief.action.slice(1)}. ${cam}`;
+      if (spkLabel) line += ` ${spkLabel} (S1) says with ${voice}, <d>[${lang}] ${dialogue}</d> Then the speaker closes the mouth and keeps moving naturally.`;
+      if (others.length) line += ` Throughout the shot, ${others.join(' and ')} ${others.length > 1 ? 'keep' : 'keeps'} moving naturally, blinking, nodding and reacting with small gestures.`;
+      const summary = `[reference generation] The target video is one continuous ${sh.dur}-second shot${scene ? ` in <Subject ${sceneSub}>` : ''} in which ${brief.action}; the references define each subject's look.`;
+      const parts = { defs, keep, styleLine: `The target video uses this visual style: ${styleTag}.`, soundscape };
+      const pkg = { imagesByNode, picCount: pic, frontKeys, brief, sig: JSON.stringify(brief), parts };
+      pkg.prompt = pipeH3Assemble(parts, summary, line);
+      return pkg;
+    }
+    function pipeH3Assemble(parts, summary, desc) {
+      return [
+        'subject_definitions:', ...parts.defs, '',
+        'summary:', summary, '',
+        'retention_analysis:', ...(parts.keep.length ? parts.keep : ['N/A']), '',
+        'detailed_description:', parts.styleLine, desc, '',
+        'overall_soundscape:', parts.soundscape, '',
+        'non_diegetic_music:', 'N/A'
       ].join('\n');
-      return { prompt, imagesByNode, picCount: pic, frontKeys };
     }
 
-    // 真正送出去的指令：你手改过就用你的，没改就用自动的
+    // 真正送出去的指令：你手改过就用你的；AI 照官方格式写好、资料没变就用 AI 的；不然用简单版
     function pipeShotFinalPrompt(sh, idx) {
       const pkg = buildShotH3Package(sh, idx);
-      if ((sh.promptOverride || '').trim()) pkg.prompt = sh.promptOverride;
+      if ((sh.promptOverride || '').trim()) { pkg.prompt = sh.promptOverride; pkg.source = 'manual'; }
+      else if (sh.h3 && sh.h3.sig === pkg.sig) { pkg.prompt = pipeH3Assemble(pkg.parts, sh.h3.summary, sh.h3.desc); pkg.source = 'ai'; }
+      else pkg.source = 'template';
       return pkg;
+    }
+
+    // 叫免费 AI 照官方格式写这一镜的 summary + detailed_description（后台会检查标签、台词有没有被改）
+    async function pipeShotWriteH3(i) {
+      const sh = pipelineState.shots[i];
+      const pkg = buildShotH3Package(sh, i);
+      const resp = await fetch(`${getActiveCreditBase()}/ai_h3_prompt`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ brief: pkg.brief, api_key: (document.getElementById('pipe-llm-api-key') || {}).value || '' })
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const r = await resp.json();
+      if (!r.ok) throw new Error(r.error || '没有结果');
+      sh.h3 = { sig: pkg.sig, summary: r.summary, desc: r.detailed_description, note: String(r.staging_note || ''), at: Date.now() };
+      sh.h3note = '';
+      return true;
+    }
+    async function pipeShotWriteH3Ui(i) {
+      const btn = document.getElementById('pipe-cv-p-write');
+      if (btn) { btn.disabled = true; btn.textContent = '🤖 AI 写中…（约 10~30 秒）'; }
+      try {
+        await pipeShotWriteH3(i);
+      } catch (e) {
+        alert('AI 没写成：' + (e && e.message || e) + '\n可以等一下再按一次；开拍时也会再试。');
+      } finally {
+        if (pipeCv.sel === i) { renderPipeCvPanel(); const d = document.getElementById('pipe-cv-p-details'); if (d) d.open = true; }
+        pipeWorkAutoSave();
+      }
     }
 
     function compilePipelineMasterPrompt() {
@@ -7331,7 +7402,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       const act = String(sh.prompt || '');
       const words = act.replace(/<Subject\s*\d+>/gi, 'X').split(/\s+/).filter(Boolean).length;
       if (!sh.img) out.push('没有参考图：几个人、站哪里、穿什么，都要靠 AI 猜');
-      if (/;|；|\bthen\b|\bwhile\b|\bas\b|,\s*and\b|然后|接着/i.test(act) || words > 22) out.push('动作太多：一镜只做一件事，不然容易中途跳镜');
+      if (words > 50) out.push('动作写太长：一镜 5~10 秒做不完，分成两镜');
       if (/magic|spell|transform|morph|turns? into|fly|flies|flying|float|teleport|dream|portal|glow|魔法|变身|飞起|瞬间移动|梦/i.test(act)) out.push('有魔法 / 变身 / 飞 / 梦：模型很容易拍歪，改成真的拍得到的动作');
       const d = String(sh.dialogue || '').trim();
       if (d) {
@@ -7836,7 +7907,8 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
           </section>
 
           <details id="pipe-cv-p-details" class="rounded-xl border border-white/10 bg-black/30 p-2.5">
-            <summary class="text-[11px] font-bold text-slate-300 cursor-pointer">看 / 改完整指令（真正送给 MiniMax 的字）</summary>
+            <summary class="text-[11px] font-bold text-slate-300 cursor-pointer">看 / 改完整指令（真正送给 MiniMax 的字，照官方格式）</summary>
+            <button id="pipe-cv-p-write" onclick="pipeShotWriteH3Ui(${i})" class="mt-2 px-2.5 py-1 rounded-lg border border-violet-300/40 text-violet-200 hover:border-violet-300 text-[11px] font-semibold cursor-pointer">🤖 先叫 AI 照官方格式写好（免费）</button>
             <textarea id="pipe-cv-p-prompt" rows="12" oninput="pipeShotPromptEdit(${i}, this.value)" class="mt-2 w-full rounded-lg bg-black/50 border border-white/15 p-2.5 text-[11px] text-emerald-300 font-mono leading-relaxed"></textarea>
             <div class="flex items-center gap-2 mt-1.5">
               <span id="pipe-cv-p-ovr" class="text-[11px]"></span>
@@ -7875,9 +7947,11 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
       if (ta && document.activeElement !== ta) ta.value = pipeShotFinalPrompt(sh, i).prompt;
       const ovr = document.getElementById('pipe-cv-p-ovr');
       if (ovr) {
-        const on = !!(sh.promptOverride || '').trim();
-        ovr.textContent = on ? '已手改：上面的设定改了不会自动更新进来' : '自动生成（跟着上面的设定变）';
-        ovr.className = 'text-[11px] ' + (on ? 'text-sky-300' : 'text-slate-500');
+        const src = pipeShotFinalPrompt(sh, i).source;
+        ovr.textContent = src === 'manual' ? '已手改：上面的设定改了不会自动更新进来'
+          : src === 'ai' ? ('AI 照 MiniMax 官方格式写好了（免费）。' + (sh.h3.note ? '为了不穿帮，AI 换了拍法：' + sh.h3.note.replace(/[。.]?$/, '。') : '没有需要换拍法的地方。') + ' 上面的设定一改，开拍时会重写')
+          : (sh.h3note ? sh.h3note : '现在是简单版：开拍时 AI 会照官方格式写详细说明；想先看就按上面的按钮');
+        ovr.className = 'text-[11px] ' + (src === 'manual' ? 'text-sky-300' : src === 'ai' ? 'text-emerald-300' : 'text-amber-200');
       }
       const st = document.getElementById('pipe-cv-p-status');
       if (st) st.innerHTML = pipeShotStatus(sh);
@@ -8023,6 +8097,12 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
     async function runOnePipelineShot(idx) {
       const sh = pipelineState.shots[idx];
       if (!sh) return;
+      if (!(sh.promptOverride || '').trim() && !(sh.h3 && sh.h3.sig === buildShotH3Package(sh, idx).sig)) {
+        sh.video = { status: 'running', msg: 'AI 照 MiniMax 官方格式写详细说明（免费）', pct: 0 };
+        renderPipelineShotProgress();
+        try { await pipeShotWriteH3(idx); }
+        catch (e) { sh.h3note = `AI 没写成（${(e && e.message) || e}），这一次用简单版说明`; }
+      }
       const pkg = pipeShotFinalPrompt(sh, idx);
       sh.video = { status: 'running', msg: '准备图片', pct: 0 };
       renderPipelineShotProgress();
@@ -8065,7 +8145,7 @@ Clean indoor room ambience, subtle clothing movement, natural voice acoustics wi
         const elapsed = data.elapsed_seconds || (performance.now() - t0) / 1000;
         sh.video = { status: 'done', rel, elapsed };
         sh.versions = pipeMigrateVersions(sh);
-        if (!sh.versions.some(v => v.rel === rel)) sh.versions.push({ rel, elapsed, at: Date.now(), res: pipeResChoice(), edited: !!(sh.promptOverride || '').trim() });
+        if (!sh.versions.some(v => v.rel === rel)) sh.versions.push({ rel, elapsed, at: Date.now(), res: pipeResChoice(), edited: !!(sh.promptOverride || '').trim(), src: pkg.source });
         sh.pick = sh.versions.findIndex(v => v.rel === rel);
         sh.stale = false;
       } catch (err) {
